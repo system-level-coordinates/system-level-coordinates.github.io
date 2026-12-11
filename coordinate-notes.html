@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="System-level coordinates for control: the CDC 2026 tutorial, with derivations, figures, and working examples." />
+  <title>Controller derivations — System-Level Coordinates</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+  <script>
+    window.MathJax = { tex: { inlineMath: [['\\(','\\)']], displayMath: [['\\[','\\]']] }, svg: { fontCache: 'global' } };
+  </script>
+  <script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="style.css?v=5c8fab47ed87" />
+<link rel="stylesheet" href="navigation.css?v=6d038d267beb" />
+<link rel="stylesheet" href="editorial.css?v=af5e46ab794f" />
+<link rel="stylesheet" href="textbook.css?v=b952c3a7f6aa" /><link rel="stylesheet" href="example-setups.css?v=1e1d01dcc4cd" /><link rel="stylesheet" href="foundations.css?v=89038f106d06" /></head>
+<body class="chapter-page"><div class="progress"><span id="progressBar"></span></div><a class="book-skip" href="#book-content">Skip to content</a>
+<header class="book-topbar"><a class="book-brand" href="index.html"><span class="book-brand-kicker">CDC 2026 tutorial</span><span class="book-brand-title">System-level coordinates</span></a><nav class="book-parts" aria-label="Tutorial parts"><a class="book-part-tab is-current" aria-current="true" href="index.html"><span class="book-part-tab-num">Part I</span><span class="book-part-tab-name">Foundations</span></a><a class="book-part-tab" href="adapt.html"><span class="book-part-tab-num">Part II</span><span class="book-part-tab-name">Applications</span></a></nav><nav class="book-crumbs" aria-label="You are here"><ol><li><a href="coordinates.html">Coordinates</a></li><li><a href="coordinate-notes.html" aria-current="page">Controller derivations</a></li><li class="book-crumb-section" hidden><span data-book-section></span></li></ol></nav><button class="book-menu-toggle" type="button" aria-controls="book-sidebar" aria-expanded="false">Contents <span aria-hidden="true">☰</span></button></header>
+<div class="book-menu-shade" hidden></div>
+<aside class="book-sidebar" id="book-sidebar" aria-label="Tutorial navigation"><div class="book-contents"><div class="book-part is-current-part" data-part="I"><a class="book-part-label" id="book-foundations-label" href="index.html"><span class="book-part-kicker">Part I</span><span class="book-part-name">Foundations</span></a><nav class="book-part-list" aria-labelledby="book-foundations-label"><ol class="book-chapters"><li class="book-chapter"><a href="index.html"><span>Introduction</span></a></li><li class="book-chapter is-ancestor"><a href="coordinates.html"><span>Coordinates</span></a><ol class="book-subpages"><li class="book-chapter is-current"><a href="coordinate-notes.html" aria-current="page"><span>Controller derivations</span></a></li></ol></li></ol></nav></div><div class="book-part" data-part="II"><a class="book-part-label" id="book-applications-label" href="adapt.html"><span class="book-part-kicker">Part II</span><span class="book-part-name">Applications</span></a><nav class="book-paths" aria-labelledby="book-applications-label"><a class="book-path gateway-adapt" href="adapt.html"><svg class="gateway-icon" viewBox="0 0 60 44" aria-hidden="true"><path d="M8 22H28L49 7M28 22L49 37"/><path class="icon-secondary" d="M8 22L49 7"/><circle cx="8" cy="22" r="4"/><circle cx="28" cy="22" r="4"/><circle cx="49" cy="7" r="4"/><circle cx="49" cy="37" r="4"/></svg><span>Adapt</span></a><a class="book-path gateway-predict" href="predict.html"><svg class="gateway-icon" viewBox="0 0 60 44" aria-hidden="true"><path class="icon-secondary" d="M6 37H55M30 5V37"/><path d="M6 30C15 30 16 12 30 21"/><path class="icon-forecast" d="M30 21C40 30 40 6 55 10"/></svg><span>Predict</span></a><a class="book-path gateway-learn" href="learn.html"><svg class="gateway-icon" viewBox="0 0 60 44" aria-hidden="true"><path class="icon-secondary" d="M8 22L30 7L52 22L30 37ZM8 22H52M30 7V37"/><circle cx="8" cy="22" r="4"/><circle cx="30" cy="7" r="4"/><circle cx="30" cy="37" r="4"/><circle cx="52" cy="22" r="4"/></svg><span>Learn</span></a><a class="book-path gateway-optimize" href="optimize.html"><svg class="gateway-icon" viewBox="0 0 60 44" aria-hidden="true"><path class="icon-secondary" d="M5 5C10 44 50 44 55 5"/><path d="M10 13L20 25L32 31L37 30"/><circle cx="10" cy="13" r="2.5"/><circle cx="20" cy="25" r="2.5"/><circle cx="32" cy="31" r="2.5"/></svg><span>Optimize</span></a></nav></div></div><section class="book-onpage" aria-labelledby="book-onpage-label"><div class="book-onpage-head" id="book-onpage-label">On this page</div><nav class="book-toc" aria-labelledby="book-onpage-label"><ol><li><a class="book-toc-l1" href="#gain-derivation">Direct feedback</a></li><li><a class="book-toc-l1" href="#youla-derivation">Youla parametrization</a></li><li><a class="book-toc-l1" href="#sls-derivation">State-feedback SLS</a></li><li><a class="book-toc-l1" href="#architecture-comparison">The three architectures in the paper’s notation</a></li><li><a class="book-toc-l1" href="#general-sls">State-space realizations for general LTI plants</a></li></ol></nav></section></aside><div class="book-content" id="book-content" tabindex="-1"><nav class="chapter-nav" aria-label="Chapters"><div class="chapter-nav-inner"><a class="home-link" href="index.html">← Home</a><div class="chapter-nav-links"><a href="adapt.html">ADAPT</a><a href="predict.html">PREDICT</a><a href="learn.html">LEARN</a><a href="optimize.html">OPTIMIZE</a></div></div></nav><main><section id="coordinate-derivations" class="chapter coordinate-derivations">
+      <div class="article">
+        <p class="chapter-number">Part I · Coordinates</p><h2 id="derivations-title">Controller derivations</h2>
+        <p>These calculations give the disturbance responses and the feedback laws for the <a href="coordinates.html">three plots</a>. We use the exact scalar model \(x_{t+1}=x_t+u_t+w_t\) with \(y_t=x_t\). The initial state, filter states and all negative-time samples are zero. Write \(D=z^{-1}\) for a one-step delay. The space \(\mathcal{RH}_\infty\) consists of stable proper real-rational transfer functions.</p>
+        <h3 id="gain-derivation">Direct feedback</h3>
+        <p>With \(u_t=kx_t\), the transfer function from disturbance to state is \((z-1-k)^{-1}\). The gain therefore acts on a signal that depends on the gain itself. For a unit impulse the state is \(x_t=(1+k)^{t-1}\) for \(t\ge1\), which decays precisely when \(-2&lt;k&lt;0\).</p>
+        <h3 id="youla-derivation">Youla parametrization</h3>
+        <p>The residual construction can also be written as a single transfer function from measured state to control input. For any stable proper filter \(\mathcal Q\in\mathcal{RH}_\infty\), the resulting feedback controller is</p>
+        <div class="display-equation">\[\mathcal K_{\mathcal Q}(z)=\mathcal A[\mathbb Z,\mathcal Q]=\frac{-1-(1-z^{-1})\mathcal Q(z)}{1-z^{-1}\mathcal Q(z)}.\]</div>
+        <p>For \(P(z)=1/(z-1)\), the coprime factors used here are \(\mathcal U_r=\mathcal U_l=1-z^{-1}\), \(\mathcal V_r=\mathcal V_l=z^{-1}\), \(\mathcal X_r=\mathcal X_l=1\), and \(\mathcal Y_r=\mathcal Y_l=-1\).</p>
+        <p>With these fixed factors, \(\mathcal Y[\mathbb Z]=\mathcal U_lP=z^{-1}\). The design map therefore receives a delayed disturbance trajectory, independent of the choice of \(\mathcal Q\):</p>
+        <div class="display-equation">\[\tilde{\mathbf y}=\mathcal Y[\mathbb Z](\mathbf w)=z^{-1}\mathbf w,\qquad \tilde{\mathbf u}=\mathcal Q(\tilde{\mathbf y}).\]</div>
+        <p>For any scalar sequence \(\mathbf s\), define the fixed reconstruction operator by</p>
+        <div class="display-equation">\[\mathcal B[\mathbb Z](\mathbf w,\mathbf s)=\begin{bmatrix}
+          z^{-1}\mathbf w-z^{-1}\mathbf s\\
+          z^{-1}\mathbf w-z^{-1}\mathbf s\\
+          -z^{-1}\mathbf w-(1-z^{-1})\mathbf s
+        \end{bmatrix}.\]</div>
+        <p>The entries of \(\mathcal B[\mathbb Z]\) return \((\mathbf x,\mathbf y,\mathbf u)\). Substituting \(\mathbf s=\tilde{\mathbf u}\) gives</p>
+        <div class="display-equation">\[\begin{aligned}
+          \mathbf x=\mathbf y&=(z^{-1}-z^{-2}\mathcal Q)\mathbf w,\\
+          \mathbf u&=\bigl[-z^{-1}-(z^{-1}-z^{-2})\mathcal Q\bigr]\mathbf w.
+        \end{aligned}\]</div>
+        <p>Both \(\mathcal Y[\mathbb Z]\) and \(\mathcal B[\mathbb Z]\) are independent of \(\mathcal Q\). The inverse appears when recovering \(\mathcal K_{\mathcal Q}\), while the closed-loop trajectories depend affinely on \(\mathcal Q\).</p>
+        <h4>Implementing the Youla controller</h4>
+        <p>For this plant and these coprime factors, a causal realization uses the residual of the measured plant equation:</p>
+        <div class="display-equation">\[\begin{aligned}\eta_t&=x_t-x_{t-1}-u_{t-1},\\s_t&=(\mathcal Q\boldsymbol\eta)_t,\\u_t&=-x_t-s_t.\end{aligned}\]</div>
+        <p>The plant equation gives \(\eta_t=w_{t-1}\). Thus the controller supplies exactly \(\mathcal Y[\mathbb Z](\mathbf w)=z^{-1}\mathbf w\) to the design map, using the current state and stored measurements and inputs. Eliminating \(\boldsymbol\eta,\mathbf s\) gives the transfer function \(\mathcal K_{\mathcal Q}\) above. The disturbance formula and the feedback implementation describe the same closed loop.</p>
+          <p>For the selected \(\mathcal Q(z)=q/(1-az^{-1})\), store the previous correction \(s_{t-1}\), state \(x_{t-1}\), and input \(u_{t-1}\). At time \(t\), compute</p>
+          <div class="display-equation">\[\begin{aligned}\eta_t&=x_t-x_{t-1}-u_{t-1},\\s_t&=a s_{t-1}+q\eta_t,\\u_t&=-x_t-s_t.\end{aligned}\]</div>
+          <p>Eliminating the internal signal gives the equivalent controller</p>
+          <div class="display-equation">\[\mathcal K(z)=\frac{-(1+q)+(a+q)z^{-1}}{1-(a+q)z^{-1}}.\]</div>
+        <p>For the unit impulse, \(x_1=1\) and \(x_t=-qa^{t-2}\) for \(t\ge2\). Internal stability is a property of the interconnection. The recovered controller can itself have a pole outside the unit disk.</p>
+        <h3 id="sls-derivation">State-feedback SLS</h3>
+        <p>The design map \(\mathcal Q\) stacks the disturbance-to-state and disturbance-to-input responses:</p>
+        <div class="display-equation">\[\mathcal Q=\begin{bmatrix}\Phi_x\\\Phi_u\end{bmatrix},\qquad \begin{bmatrix}\mathbf x\\\mathbf u\end{bmatrix}=\mathcal Q\mathbf w.\]</div>
+        <p>For the same scalar plant, the responses must be stable and strictly proper and satisfy</p>
+        <div class="display-equation">\[(z-1)\Phi_x-\Phi_u=1,\qquad \Phi_x,\Phi_u\in z^{-1}\mathcal{RH}_\infty.\]</div>
+        <p>The affine constraint makes the chosen responses achievable. The SLS architecture implements the response maps through an internal feedback connection:
+        </p><div class="display-equation">\[\begin{aligned}\hat{\boldsymbol\delta}_x&=\mathbf x+(I-z\Phi_x)\hat{\boldsymbol\delta}_x,\\\mathbf u&=z\Phi_u\hat{\boldsymbol\delta}_x.\end{aligned}\]</div><p>The internal signal \(\hat\delta_{x,t}\) reconstructs \(w_{t-1}\). Since \(\Phi_x[1]=1\), the filter \(I-z\Phi_x\) is strictly proper: the first equation uses only past values of \(\hat\delta_x\) and the current measurement. Eliminating the internal signal recovers \(\mathcal K=\Phi_u\Phi_x^{-1}\).</p>
+        <p>For a disturbance sequence \(\mathbf w\), applying these two maps gives \(\mathbf x=\Phi_x\mathbf w\) and \(\mathbf u=\Phi_u\mathbf w\). Since the plant is measured without noise, \(\mathbf y=\mathbf x\). In the notation of Definition 1 this gives</p>
+        <div class="display-equation">\[\mathcal Y[\mathbb Z](\mathbf w)=\mathbf w,\qquad \tilde{\mathbf u}=\mathcal Q\mathbf w=\begin{bmatrix}\Phi_x\mathbf w\\\Phi_u\mathbf w\end{bmatrix}.\]</div>
+        <p>For scalar sequences \(\mathbf r,\mathbf s\), define</p>
+        <div class="display-equation">\[\mathcal B[\mathbb Z]\!\left(\mathbf w,\begin{bmatrix}\mathbf r\\\mathbf s\end{bmatrix}\right)=\begin{bmatrix}\mathbf r\\\mathbf r\\\mathbf s\end{bmatrix}.\]</div>
+        <h4>A feasible family of finite impulse responses</h4>
+        <p>For the scalar plant \(x_{t+1}=x_t+u_t+w_t\), consider a state response with three impulse-response coefficients. Parameterize \(\mathcal Q\) by \(c,d\); the achievability constraint determines the compatible input response:</p>
+        <div class="display-equation">\[\begin{aligned}
+          \Phi_x(z)&=z^{-1}+c z^{-2}+d z^{-3},\\
+          \Phi_u(z)&=(c-1)z^{-1}+(d-c)z^{-2}-d z^{-3}.
+        \end{aligned}\]</div>
+        <p>Every finite \(c,d\) is feasible for this scalar plant when no state or input bounds are imposed. The feedback controller that realizes the chosen responses is
+        </p><div class="display-equation">\[\mathcal K(z)=\Phi_u(z)\Phi_x(z)^{-1}=\frac{(c-1)+(d-c)z^{-1}-dz^{-2}}{1+cz^{-1}+dz^{-2}}.\]</div><p>During operation, the controller measures \(x_t\) and computes \(u_t\). The closed-loop response to a unit impulse \(w_0=1\), with \(x_0=0\), is \(x_1=1\), \(x_2=c\), \(x_3=d\), and \(x_t=0\) for \(t\ge4\).</p>
+          <h4>Implicit SLS implementation and recovered controller</h4>
+          <p>The selected responses give the causal update</p>
+          <div class="display-equation">\[\begin{aligned}\hat\delta_{x,t}&=x_t-c\hat\delta_{x,t-1}-d\hat\delta_{x,t-2},\\u_t&=(c-1)\hat\delta_{x,t}+(d-c)\hat\delta_{x,t-1}-d\hat\delta_{x,t-2}.\end{aligned}\]</div>
+          <p>The controller stores two past values of the reconstructed disturbance. Substituting the state response shows \(\hat\delta_{x,t}=w_{t-1}\). This realization therefore requires only the current state and two stored values.</p>
+          <p>The same control law can also be evaluated from the current and past measured states and past control inputs:</p>
+          <div class="display-equation">\[\begin{aligned}
+            u_t={}&-c\,u_{t-1}-d\,u_{t-2}\\
+            &+(c-1)x_t+(d-c)x_{t-1}-d\,x_{t-2}.
+          \end{aligned}\]</div>
+          <p>Both implementations realize the same response. The implicit SLS form retains the designed response filters; recovering \(\mathcal K\) eliminates the internal signal. For a general disturbance sequence, the resulting state is \(x_t=w_{t-1}+cw_{t-2}+dw_{t-3}\), with negative-time samples set to zero. The coefficients specify how the system responds to each disturbance.</p>
+        <p>The state and input energies in the figure are sums of squared samples over the entire response. Both trajectories vanish from time 4 onward for this unit disturbance.</p>
+        <h3 id="architecture-comparison">The three architectures in the paper’s notation</h3>
+        <p>In operation, \(\mathbf u=\mathcal A[\mathbb Z,\mathcal Q](\mathbb T)\), with \(\mathbb T=(T_t)_{t\ge0}\). Direct static feedback uses \(T_t=x_t\). The dynamic realizations below can use \(T_t=(x_{t:0},u_{t-1:0})\), with internal filter states determined by the stored history and their specified initialization. Here \(x_{t:0}=(x_t,\ldots,x_0)\), and the past-input history is empty at \(t=0\).</p>
+        <p>To compare the disturbance responses, write \(D=z^{-1}\) for the one-step delay and suppress the fixed context \(\mathbb Z\) in \(\mathcal Y,\mathcal B\). All filter states and negative-time samples are initially zero.</p>
+        <div class="coordinate-summary" tabindex="0" role="region" aria-label="Design maps, implementations and system-level operators"><table>
+          <colgroup><col class="coord-col-name"><col class="coord-col-design"><col class="coord-col-architecture"><col class="coord-col-verdict"></colgroup>
+          <thead><tr><th scope="col">Coordinates</th><th scope="col">Design map \(\mathcal Q\)</th><th scope="col">Architecture and closed-loop input</th><th scope="col">System-level? Fixed \(\mathcal Y,\mathcal B\)</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><a href="coordinates.html#directExample">1 · Direct</a></th><td><div class="coordinate-table-equation">\(\mathcal Q=kI\)</div><span class="coordinate-table-note">Scalar feedback gain.</span></td><td><span class="table-form-label">Controller</span><div class="coordinate-table-equation">\(u_t=kx_t\).</div><span class="table-form-label">Closed-loop input</span><div class="coordinate-table-equation">\(\mathbf u=k(z-1-k)^{-1}\mathbf w\).</div><span class="coordinate-table-note">The design remains inside the inverse.</span></td><td><strong class="coordinate-no">No.</strong><div class="coordinate-table-equation">\(\tilde{\mathbf y}=\mathbf x=(z-1-k)^{-1}\mathbf w\).</div><span class="coordinate-table-note">The input to \(\mathcal Q\) depends on \(k\); this architecture has no design-independent \(\mathcal Y\) supplying that input.</span></td></tr>
+            <tr><th scope="row"><a href="coordinates.html#youlaExample">2 · Youla</a></th><td><div class="coordinate-table-equation">\(\mathcal Q\in\mathcal{RH}_\infty\)</div><span class="coordinate-table-note">Stable transfer function.</span></td><td><span class="table-form-label">Causal implementation</span><div class="coordinate-table-equation">\(\eta_t=x_t-x_{t-1}-u_{t-1},\)<br>\(s_t=(\mathcal Q\boldsymbol\eta)_t,\)<br>\(u_t=-x_t-s_t.\)</div><span class="table-form-label">Closed-loop input</span><div class="coordinate-table-equation">\(\mathbf s=\mathcal Q(D\mathbf w),\)<br>\(u_t=[-D\mathbf w-(I-D)\mathbf s]_t.\)</div></td><td><strong class="coordinate-yes">Yes.</strong><div class="coordinate-table-equation">\(\mathcal Y(\mathbf w)=D\mathbf w,\)</div><div class="coordinate-table-equation">\(\displaystyle\mathcal B(\mathbf w,\mathbf s)=\begin{bmatrix}D(\mathbf w-\mathbf s)\\D(\mathbf w-\mathbf s)\\-D\mathbf w-(I-D)\mathbf s\end{bmatrix}.\)</div><span class="coordinate-table-note">The three entries are \((\mathbf x,\mathbf y,\mathbf u)\).</span></td></tr>
+            <tr><th scope="row"><a href="coordinates.html#slsExample">3 · SLS</a></th><td><div class="coordinate-table-equation">\(\mathcal Q=\begin{bmatrix}\Phi_x\\\Phi_u\end{bmatrix}\)</div><span class="coordinate-table-note">Stable, strictly proper responses with<br>\((z-1)\Phi_x-\Phi_u=1\).</span></td><td><span class="table-form-label">Implicit SLS implementation</span><div class="coordinate-table-equation">\(\hat\delta_{x,t}=x_t+[(I-z\Phi_x)\hat{\boldsymbol\delta}_x]_t,\)<br>\(u_t=(z\Phi_u\hat{\boldsymbol\delta}_x)_t.\)</div><span class="table-form-label">Closed-loop input</span><div class="coordinate-table-equation">\(\begin{bmatrix}\mathbf r\\\mathbf s\end{bmatrix}=\mathcal Q(\mathbf w),\qquad u_t=s_t.\)</div><span class="coordinate-table-note">Equivalently, \(u_t=(\Phi_u\mathbf w)_t\).</span></td><td><strong class="coordinate-yes">Yes.</strong><div class="coordinate-table-equation">\(\mathcal Y(\mathbf w)=\mathbf w,\)</div><div class="coordinate-table-equation">\(\displaystyle\mathcal B\!\left(\mathbf w,\begin{bmatrix}\mathbf r\\\mathbf s\end{bmatrix}\right)=\begin{bmatrix}\mathbf r\\\mathbf r\\\mathbf s\end{bmatrix}.\)</div><span class="coordinate-table-note">Both operators are independent of \(\mathcal Q\).</span></td></tr>
+          </tbody>
+        </table></div>
+        <p class="architecture-table-note">In the exact-model interconnection, \(\eta_t=\hat\delta_{x,t}=w_{t-1}\). The controller reconstructs a past disturbance from measurements; neither implementation requires access to the current disturbance. The forward formulas evaluate complete trajectories with one application of \(\mathcal Q\).</p>
+        <h3 id="general-sls">State-space realizations for general LTI plants</h3>
+        <p>Consider the discrete-time LTI system with full state measurements</p>
+        <div class="display-equation">\[x_{t+1}=Ax_t+Bu_t+w_t,\qquad y_t=x_t,\qquad x_0=0.\]</div>
+        <p>Here \(A\in\mathbb R^{n\times n}\), \(B\in\mathbb R^{n\times m}\), and \((A,B)\) is stabilizable. The context is fixed, with \(Z_t=(A,B)\).</p>
+        <p>SLS uses the design map \(\mathcal Q\) formed from the disturbance-to-state and disturbance-to-input transfer matrices</p>
+        <div class="display-equation">\[\mathcal Q=\begin{bmatrix}\Phi_x\\\Phi_u\end{bmatrix},\qquad
+          \begin{bmatrix}\mathbf x\\\mathbf u\end{bmatrix}=\mathcal Q\mathbf w.\]</div>
+        <p>The responses \(\Phi_x\in z^{-1}\mathcal{RH}_\infty^{n\times n}\) and \(\Phi_u\in z^{-1}\mathcal{RH}_\infty^{m\times n}\) must satisfy the affine achievability constraint</p>
+        <div class="display-equation">\[\begin{bmatrix}zI-A&-B\end{bmatrix}
+          \begin{bmatrix}\Phi_x\\\Phi_u\end{bmatrix}=I.\]</div>
+        <p>The variable \(z\) is the discrete-time transform variable. The space \(\mathcal{RH}_\infty\) contains proper, real-rational stable transfer matrices, so \(z^{-1}\mathcal{RH}_\infty\) requires strict properness as well as stability. Every feasible pair determines an internally stabilizing state-feedback controller</p>
+        <div class="display-equation">\[\mathcal K=\mathcal A[\mathbb Z,\mathcal Q]=\Phi_u\Phi_x^{-1}.\]</div>
+        <h4>Causal controller realization</h4>
+          <p>With zero initial controller state, the SLS realization uses an internal signal \(\hat{\boldsymbol\delta}_x\in\ell(\mathbb R^n)\), where \(\ell(\mathbb R^n)\) denotes sequences of \(n\)-dimensional vectors, and implements</p>
+          <div class="display-equation">\[\begin{aligned}
+            \hat{\boldsymbol\delta}_x&=\mathbf x+(I-z\Phi_x)\hat{\boldsymbol\delta}_x,\\
+            \mathbf u&=z\Phi_u\hat{\boldsymbol\delta}_x.
+          \end{aligned}\]</div>
+          <p>The constraint gives \(\Phi_x[1]=I\), where \(\Phi_x[1]\) is the first impulse-response coefficient. Thus \(I-z\Phi_x\) is strictly proper and \(z\Phi_u\) is proper. The realization is causal and does not require measuring \(w_t\).</p>
+
+        <p>With full state measurement and no measurement disturbance, the fixed operators are</p>
+        <div class="display-equation">\[\begin{aligned}
+          \mathcal Y[\mathbb Z](\mathbf w)&=\mathbf w,\\
+          \tilde{\mathbf u}=\mathcal Q(\mathbf w)&=
+          \begin{bmatrix}\Phi_x\mathbf w\\\Phi_u\mathbf w\end{bmatrix},\\
+          \mathcal B[\mathbb Z]\!\left(\mathbf w,\begin{bmatrix}\mathbf a\\\mathbf b\end{bmatrix}\right)&=(\mathbf a,\mathbf a,\mathbf b).
+        \end{aligned}\]</div>
+        <p>Here \(\mathbf a\in\ell(\mathbb R^n)\) and \(\mathbf b\in\ell(\mathbb R^m)\). Since \(\mathbf y=\mathbf x\), the final operator returns \((\mathbf x,\mathbf y,\mathbf u)\). Both fixed operators are independent of \(\mathcal Q\), and the full trajectory follows from one evaluation of \(\mathcal Q\).</p>
+        <p class="source-note">The achievability condition and causal realization follow <a href="https://arxiv.org/pdf/1904.01634#page=18" target="_blank" rel="noopener"><em>System Level Synthesis</em>, Theorem 4.1</a>.</p>
+        <h4>Output feedback</h4>
+          <p>For \(x_{t+1}=Ax_t+B_2u_t+w_t\), \(y_t=C_2x_t+v_t\), the design map contains four response blocks:</p>
+          <div class="display-equation">\[\mathcal Q=\begin{bmatrix}\mathcal R&amp;\mathcal N\\\mathcal M&amp;\mathcal L\end{bmatrix},\qquad\begin{bmatrix}\mathbf x\\\mathbf u\end{bmatrix}=\mathcal Q\begin{bmatrix}\mathbf w\\\mathbf v\end{bmatrix}.\]</div>
+          <p>The blocks \(\mathcal R,\mathcal M,\mathcal N\) are stable and strictly proper; \(\mathcal L\) is stable and proper. Achievability requires</p>
+          <div class="display-equation">\[\begin{aligned}\begin{bmatrix}zI-A&amp;-B_2\end{bmatrix}\mathcal Q&amp;=\begin{bmatrix}I&amp;0\end{bmatrix},\\\mathcal Q\begin{bmatrix}zI-A\\-C_2\end{bmatrix}&amp;=\begin{bmatrix}I\\0\end{bmatrix}.\end{aligned}\]</div>
+          <p>The original output-feedback realization uses the internal signal \(\boldsymbol\beta\):</p>
+          <div class="display-equation">\[\begin{aligned}z\boldsymbol\beta&amp;=z(I-z\mathcal R)\boldsymbol\beta-z\mathcal N\mathbf y,\\\mathbf u&amp;=z\mathcal M\boldsymbol\beta+\mathcal L\mathbf y.\end{aligned}\]</div>
+          <p>Eliminating the internal signal \(\boldsymbol\beta\) gives \(\mathcal K=\mathcal L-\mathcal M\mathcal R^{-1}\mathcal N\).</p>
+          <div class="display-equation">\[\mathcal Y(\mathbf w,\mathbf v)=\begin{bmatrix}\mathbf w\\\mathbf v\end{bmatrix},\qquad\mathcal B\!\left(\mathbf w,\mathbf v,\begin{bmatrix}\mathbf r\\\mathbf s\end{bmatrix}\right)=(\mathbf r,C_2\mathbf r+\mathbf v,\mathbf s).\]</div>
+          <p class="source-note"><a href="https://arxiv.org/pdf/1610.04815#page=7" target="_blank" rel="noopener"><em>A System Level Approach to Controller Synthesis</em>, Eq. (18)</a>; the same realization appears in the tutorial’s output-feedback SLS example.</p>
+        <p><a href="coordinates.html#slsExample">Return to the state-response plot</a></p>
+      </div>
+    </section>
+</main><aside class="continue-reading article" aria-label="Continue reading"><p class="chapter-number">Continue the paper</p><a class="next-chapter" data-next-topic="adapt" href="adapt.html"><span class="next-label">Adapt</span><strong>How can control adapt before the network is fully identified?</strong><span aria-hidden="true">→</span></a><div class="related-chapters"><a data-topic="adapt" href="adapt.html">Adapt <span aria-hidden="true">↗</span></a><a data-topic="predict" href="predict.html">Predict <span aria-hidden="true">↗</span></a><a data-topic="learn" href="learn.html">Learn <span aria-hidden="true">↗</span></a><a data-topic="optimize" href="optimize.html">Optimize <span aria-hidden="true">↗</span></a></div><a class="return-home" href="index.html">← Return to the introduction</a></aside><footer><div><strong>Learning, Adapting, and Certifying Control Policies in System-Level Coordinates</strong><br>CDC 2026 tutorial</div><a href="#">Back to top ↑</a></footer></div><script src="app.js?v=3812321c0248"></script>
+<script src="reading.js?v=69d16a38e18f"></script>
+<script src="textbook.js?v=179c9f31cd53"></script>
+</body></html>

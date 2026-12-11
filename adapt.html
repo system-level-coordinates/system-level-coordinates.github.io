@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="System-level coordinates for control: the CDC 2026 tutorial, with derivations, figures, and working examples." />
+  <title>Adapt — System-Level Coordinates</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+  <script>
+    window.MathJax = { tex: { inlineMath: [['\\(','\\)']], displayMath: [['\\[','\\]']] }, svg: { fontCache: 'global' } };
+  </script>
+  <script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="style.css?v=5c8fab47ed87" />
+<link rel="stylesheet" href="navigation.css?v=6d038d267beb" />
+<link rel="stylesheet" href="editorial.css?v=af5e46ab794f" />
+<link rel="stylesheet" href="textbook.css?v=b952c3a7f6aa" /><link rel="stylesheet" href="example-setups.css?v=1e1d01dcc4cd" /></head>
+<body class="chapter-page"><div class="progress"><span id="progressBar"></span></div><a class="book-skip" href="#book-content">Skip to content</a>
+<header class="book-topbar"><a class="book-brand" href="index.html"><span class="book-brand-kicker">CDC 2026 tutorial</span><span class="book-brand-title">System-level coordinates</span></a><nav class="book-parts" aria-label="Tutorial parts"><a class="book-part-tab" href="index.html"><span class="book-part-tab-num">Part I</span><span class="book-part-tab-name">Foundations</span></a><a class="book-part-tab is-current" aria-current="true" href="adapt.html"><span class="book-part-tab-num">Part II</span><span class="book-part-tab-name">Applications</span></a></nav><nav class="book-crumbs" aria-label="You are here"><ol><li><a href="adapt.html" aria-current="page">Adapt</a></li><li class="book-crumb-section" hidden><span data-book-section></span></li></ol></nav><button class="book-menu-toggle" type="button" aria-controls="book-sidebar" aria-expanded="false">Contents <span aria-hidden="true">☰</span></button></header>
+<div class="book-menu-shade" hidden></div>
+<aside class="book-sidebar" id="book-sidebar" aria-label="Tutorial navigation"><div class="book-contents"><div class="book-part" data-part="I"><a class="book-part-label" id="book-foundations-label" href="index.html"><span class="book-part-kicker">Part I</span><span class="book-part-name">Foundations</span></a><nav class="book-part-list" aria-labelledby="book-foundations-label"><ol class="book-chapters"><li class="book-chapter"><a href="index.html"><span>Introduction</span></a></li></ol></nav></div><div class="book-part is-current-part" data-part="II"><a class="book-part-label" id="book-applications-label" href="adapt.html"><span class="book-part-kicker">Part II</span><span class="book-part-name">Applications</span></a><nav class="book-paths" aria-labelledby="book-applications-label"><a class="book-path gateway-adapt" href="adapt.html" aria-current="page"><svg class="gateway-icon" viewBox="0 0 60 44" aria-hidden="true"><path d="M8 22H28L49 7M28 22L49 37"/><path class="icon-secondary" d="M8 22L49 7"/><circle cx="8" cy="22" r="4"/><circle cx="28" cy="22" r="4"/><circle cx="49" cy="7" r="4"/><circle cx="49" cy="37" r="4"/></svg><span>Adapt</span></a><a class="book-path gateway-predict" href="predict.html"><svg class="gateway-icon" viewBox="0 0 60 44" aria-hidden="true"><path class="icon-secondary" d="M6 37H55M30 5V37"/><path d="M6 30C15 30 16 12 30 21"/><path class="icon-forecast" d="M30 21C40 30 40 6 55 10"/></svg><span>Predict</span></a><a class="book-path gateway-learn" href="learn.html"><svg class="gateway-icon" viewBox="0 0 60 44" aria-hidden="true"><path class="icon-secondary" d="M8 22L30 7L52 22L30 37ZM8 22H52M30 7V37"/><circle cx="8" cy="22" r="4"/><circle cx="30" cy="7" r="4"/><circle cx="30" cy="37" r="4"/><circle cx="52" cy="22" r="4"/></svg><span>Learn</span></a><a class="book-path gateway-optimize" href="optimize.html"><svg class="gateway-icon" viewBox="0 0 60 44" aria-hidden="true"><path class="icon-secondary" d="M5 5C10 44 50 44 55 5"/><path d="M10 13L20 25L32 31L37 30"/><circle cx="10" cy="13" r="2.5"/><circle cx="20" cy="25" r="2.5"/><circle cx="32" cy="31" r="2.5"/></svg><span>Optimize</span></a></nav></div></div><section class="book-onpage" aria-labelledby="book-onpage-label"><div class="book-onpage-head" id="book-onpage-label">On this page</div><nav class="book-toc" aria-labelledby="book-onpage-label"><ol><li><a class="book-toc-l1" href="#book-section-2">Control with a hidden network mode</a></li><li><a class="book-toc-l1" href="#book-section-3">One network, sixteen possible connection patterns</a></li><li><a class="book-toc-l1" href="#book-section-4">From uncertain modes to one response design</a></li><li><a class="book-toc-l1" href="#book-section-5">Inferring a line failure from local observations</a></li><li><a class="book-toc-l1" href="#book-section-6">Regulation can recover before the mode estimate does</a></li><li><a class="book-toc-l1" href="#book-section-7">Results on the 25-node grid</a></li></ol></nav></section></aside><div class="book-content" id="book-content" tabindex="-1"><nav class="chapter-nav" aria-label="Chapters"><div class="chapter-nav-inner"><a class="home-link" href="index.html">← Home</a><div class="chapter-nav-links"><a href="adapt.html" aria-current="page">ADAPT</a><a href="predict.html">PREDICT</a><a href="learn.html">LEARN</a><a href="optimize.html">OPTIMIZE</a></div></div></nav><main><section id="adapt" class="chapter tinted">
+      <div class="article">
+        <p class="chapter-number">Part II · Adapt</p>
+        <h2 id="book-section-1">Adaptive control of changing networks</h2>
+        <p class="chapter-lead">A line failure changes how disturbances propagate through a power grid. Local controllers must respond while the available measurements may still be consistent with several network topologies.</p>
+        <p>SooJean Han, Minwoo M. Kim and Ieun Choo design a single pair of localized state and input responses at each node. The design accounts for all candidate models, weighted by how well each explains the observations.</p>
+        <p class="chapter-route"><a href="#adaptNetworkPatterns">Explore the grid patterns →</a><a href="#adaptMechanism">Follow the controller design →</a></p>
+        <h3 id="book-section-2">Control with a hidden network mode</h3>
+        <p>Each mode corresponds to a known pair of system matrices. Switching follows a Markov chain. Suppose two line configurations predict nearly the same change in the state measured at one node. A noisy measurement there may agree with both. In the Bayesian design, the node assigns each configuration a weight according to how well it predicts the measurement. Both weights enter the next response design, so the node can choose a control action while the configuration is still uncertain.</p>
+        <details class="technical-detail"><summary>Model, likelihood update and synthesis equations</summary>
+        <div class="display-equation">\[x_{t+1}=A_{\xi_t}x_t+B_{\xi_t}u_t+w_t.\]</div>
+        <p>The mode \(\xi_t\in\mathcal X=\{1,\ldots,M\}\) evolves according to a Markov chain. Each candidate pair \(A_m,B_m\) is known, but the active mode is unobserved. At node \(i\), the likelihood \(p_{i,m}[t]\) weights candidate mode \(m\). The design variable is the localized response pair \(\Phi_i^{(t)}=\{\Phi_{x,i}^{(t)},\Phi_{u,i}^{(t)}\), updated as the likelihoods change.</p>
+        <p class="source-note">The superscript \((t)\) identifies when a response is synthesized; \([\tau]\) indexes the response coefficients by lag. The model and adaptation scheme are developed in <a href="https://arxiv.org/html/2408.15789v1#S2" target="_blank" rel="noopener"><em>A Stochastic Robust Adaptive Systems Level Approach to Stabilizing Large-Scale Uncertain Markovian Jump Linear Systems</em></a>.</p>
+        <h3>Mode likelihoods and response synthesis</h3>
+          <p>For Gaussian disturbances with covariance \(\Sigma_w\succ0\), the normalized local residual for mode \(m\) is</p>
+          <div class="display-equation">\[\tilde w_{i,m}[t]\approx\Sigma_w^{-1/2}\bigl(x_{i,t}-A_{(i\cdot)}(m)x_{t-1}-B_{(i\cdot)}(m)u_{t-1}\bigr).\]</div>
+          <p>Here \(x_{i,t}\) is node \(i\)’s state, and \(A_{(i\cdot)}(m),B_{(i\cdot)}(m)\) are the corresponding block rows of \(A_m,B_m\). Between resets, the Bayesian update combines the previous mode probabilities with the new observation:</p>
+          <div class="display-equation">\[p_{i,m}[t+1]=
+            \frac{p_{i,m}[t]\bigl(\epsilon+\exp(-\|\tilde w_{i,m}[t]\|^2/2)\bigr)}
+            {\sum_{\ell=1}^{M}p_{i,\ell}[t]\bigl(\epsilon+\exp(-\|\tilde w_{i,\ell}[t]\|^2/2)\bigr)}.\]</div>
+          <p>The scalar \(\epsilon&gt;0\) is a numerical floor. The first synthesis step minimizes \(\sum_m p_{i,m}[t]\lambda_{i,m}[t]\) over the response coefficients and robustness margins, subject to support, normalization, adaptation, and relaxed achievability constraints. The relaxed constraints are</p>
+          <div class="display-equation">\[\begin{aligned}
+            \Delta_{i,s}^{(t)}(m)&=\Phi_{x,i}^{(t)}[s+1]-A_m\Phi_{x,i}^{(t)}[s]-B_m\Phi_{u,i}^{(t)}[s],\\
+            \sum_{s=1}^{T}\|\Delta_{i,s}^{(t)}(m)\|&\le\lambda_{i,m}[t],\qquad m\in\mathcal X.
+          \end{aligned}\]</div>
+          <p>The horizon \(T\) is the finite impulse-response horizon, with \(\Phi_{x,i}^{(t)}[T+1]=0\) and \(\Phi_{x,i}^{(t)}[1]=I_{(\cdot i)}\). The matrix \(I_{(\cdot i)}\) selects the identity columns associated with node \(i\). The adaptation constraint bounds the change of each state-response coefficient by the prescribed \(\rho^\star&gt;0\).</p>
+          <p>If \(\lambda^\star\) is the first step’s optimal value, the second step minimizes the response-performance cost subject to the same constraints and \(\sum_m p_{i,m}[t]\lambda_{i,m}[t]\le2\lambda^\star\), as in Eq. (17c). The likelihoods weight robustness margins. They are not mixture coefficients for separate controllers.</p>
+          <p>The response synthesis is interpreted at each fixed time. The full adaptive trajectory also depends on the likelihood updates, which use measured data.</p>
+        </details>
+      </div>
+      <figure class="demo wide evidence-demo network-patterns" id="adaptNetworkPatterns">
+        <span class="demo-label">Han, Kim &amp; Choo · Figure 1, grid example</span>
+        <h3 id="book-section-3">One network, sixteen possible connection patterns</h3>
+        <div class="example-setup" role="group" aria-label="Example setup">
+          <div><strong class="example-setup-label">Network model</strong><p>\(x_{t+1}=A_{\xi_t}x_t+B_{\xi_t}u_t+w_t\).</p><p>Known candidate models; hidden active mode \(\xi_t\). Here \(x_t\) is the network state, \(u_t\) the control input and \(w_t\) the disturbance.</p></div>
+          <div><strong class="example-setup-label">What the selector shows</strong><p>25 nodes, 16 candidate connection patterns. Each button selects an original topology panel, not a state heatmap or a simulated mode change.</p></div>
+        </div>
+        <p>A change of pattern changes the paths along which a disturbance can reach the other nodes. The node locations are fixed across all sixteen panels.</p>
+        <div class="network-pattern-layout">
+          <svg id="adaptPatternViewport" viewBox="0 0 215 160" role="img" aria-labelledby="adaptPatternTitle"><title id="adaptPatternTitle">First connection pattern from the paper’s grid figure</title><image href="assets/adapt/topo16rectgrid.png" width="935" height="627" /></svg>
+          <div><p class="network-pattern-label">Connection pattern <strong id="adaptPatternNumber">1 of 16</strong></p><div class="network-pattern-buttons" role="group" aria-label="Connection patterns from Figure 1">
+            <button type="button" data-network-pattern="0" aria-pressed="true" aria-label="Show connection pattern 1">01</button>
+            <button type="button" data-network-pattern="1" aria-pressed="false" aria-label="Show connection pattern 2">02</button>
+            <button type="button" data-network-pattern="2" aria-pressed="false" aria-label="Show connection pattern 3">03</button>
+            <button type="button" data-network-pattern="3" aria-pressed="false" aria-label="Show connection pattern 4">04</button>
+            <button type="button" data-network-pattern="4" aria-pressed="false" aria-label="Show connection pattern 5">05</button>
+            <button type="button" data-network-pattern="5" aria-pressed="false" aria-label="Show connection pattern 6">06</button>
+            <button type="button" data-network-pattern="6" aria-pressed="false" aria-label="Show connection pattern 7">07</button>
+            <button type="button" data-network-pattern="7" aria-pressed="false" aria-label="Show connection pattern 8">08</button>
+            <button type="button" data-network-pattern="8" aria-pressed="false" aria-label="Show connection pattern 9">09</button>
+            <button type="button" data-network-pattern="9" aria-pressed="false" aria-label="Show connection pattern 10">10</button>
+            <button type="button" data-network-pattern="10" aria-pressed="false" aria-label="Show connection pattern 11">11</button>
+            <button type="button" data-network-pattern="11" aria-pressed="false" aria-label="Show connection pattern 12">12</button>
+            <button type="button" data-network-pattern="12" aria-pressed="false" aria-label="Show connection pattern 13">13</button>
+            <button type="button" data-network-pattern="13" aria-pressed="false" aria-label="Show connection pattern 14">14</button>
+            <button type="button" data-network-pattern="14" aria-pressed="false" aria-label="Show connection pattern 15">15</button>
+            <button type="button" data-network-pattern="15" aria-pressed="false" aria-label="Show connection pattern 16">16</button>
+          </div></div>
+        </div>
+        <figcaption class="evidence-footnote">Original panels from <a href="https://arxiv.org/html/2408.15789v1#S5.F1" target="_blank" rel="noopener">Han, Kim &amp; Choo, Figure 1</a>, numbered here in reading order. Selection changes the displayed panel; it does not simulate a switching sequence. The paper omits edge directions in this drawing for clarity.</figcaption>
+        <details><summary>View all sixteen patterns together</summary><img src="assets/adapt/topo16rectgrid.png" width="935" height="627" alt="The original four-by-four arrangement of sixteen network connection patterns" loading="lazy" /></details>
+      </figure>
+      <div class="demo wide evidence-demo" id="adaptMechanism">
+        <span class="demo-label">Inside the controller</span>
+        <h3 id="book-section-4">From uncertain modes to one response design</h3>
+        <div class="example-setup" role="group" aria-label="Example setup">
+          <div><strong class="example-setup-label">Network model</strong><p>\(x_{t+1}=A_{\xi_t}x_t+B_{\xi_t}u_t+w_t\).</p><p>Known candidate models; hidden active mode \(\xi_t\). Here \(x_t\) is the network state, \(u_t\) the control input and \(w_t\) the disturbance.</p></div>
+          <div><strong class="example-setup-label">Design and objective</strong><p>Choose localized responses \((\Phi_{x,i},\Phi_{u,i})\). Mode weights \(p_{i,m}\) weight mismatch margins \(\lambda_{i,m}\) in one design.</p><p>First reduce weighted mismatch; then improve response performance under its bound. Buttons explain these steps without solving the program.</p></div>
+        </div>
+        <div class="mechanism-steps" role="group" aria-label="Adaptive SLS construction">
+          <button type="button" data-adapt-stage="0" aria-pressed="true"><span>01</span>Compare observations</button>
+          <button type="button" data-adapt-stage="1" aria-pressed="false"><span>02</span>Weight mismatch</button>
+          <button type="button" data-adapt-stage="2" aria-pressed="false"><span>03</span>Shape the response</button>
+          <button type="button" data-adapt-stage="3" aria-pressed="false"><span>04</span>Apply and update</button>
+        </div>
+        <p class="mechanism-reading" id="adaptMechanismText" aria-live="polite">Each node compares measured state changes with the predictions of candidate models. Bounded-noise tests retain consistent modes; Bayesian updates assign soft weights under a known noise distribution.</p>
+        <div class="evidence-controls"><button type="button" id="adaptMechanismNext">Next step →</button><button type="button" id="adaptMechanismPlay">▶ Play the construction</button></div>
+        <p class="evidence-footnote">Algorithm walkthrough, not a numerical solve. The two-stage program is Eq. (17) of <a href="https://arxiv.org/html/2408.15789v1#S4.SS3" target="_blank" rel="noopener">Han, Kim &amp; Choo</a>. The support pattern covers possible physical topologies within the communication limits; it does not switch with the most likely mode.</p>
+      </div>
+      <div class="demo wide adapt-grid-demo">
+        <div class="example-setup" role="group" aria-label="Example setup">
+          <div><strong class="example-setup-label">Inputs to this illustration</strong><p>Two schematic modes; equal prior probabilities \(p_1=p_2=1/2\). Matching residual: \(0.50\); the slider sets the other normalized residual.</p><p>Residuals are chosen inputs, not generated by a plant simulation.</p></div>
+          <div><strong class="example-setup-label">One Bayesian update</strong><p>\(L_m=10^{-8}+\exp(-r_m^2/2)\),</p><p>\(p_m^{+}=L_m/(L_1+L_2)\).</p><p>\(r_m\) is the normalized residual for mode \(m\); the bars show its updated probability.</p></div>
+        </div>
+        <div class="adapt-grid-head">
+          <div><span class="demo-label">One Bayesian update · illustrative inputs</span><h3 id="book-section-5">Inferring a line failure from local observations</h3></div>
+          <p>Compare <strong>two candidate network modes</strong> that differ by one connection. Click the center line or choose a mode, then change how strongly one node’s observation distinguishes them.</p>
+        </div>
+        <div class="adapt-grid-body">
+          <div class="adapt-grid-visual">
+            <div class="adapt-mode-pick" role="group" aria-label="Illustrative grid mode">
+              <button type="button" data-adapt-mode="connected" class="active" aria-pressed="true">Mode 1 · line connected</button>
+              <button type="button" data-adapt-mode="failed" aria-pressed="false">Mode 2 · line failed</button>
+            </div>
+            <svg id="adaptGrid" viewBox="0 0 500 470" role="img" aria-label="Five by five grid with a selectable central line"></svg>
+            <p id="adaptGridCaption" class="adapt-grid-caption" aria-live="polite"></p>
+          </div>
+          <div class="adapt-grid-explain">
+            <span class="adapt-step">01 / local observation</span>
+            <p>For each candidate mode, node 13 predicts the next local state from the measured state and applied input. The difference from node 13’s observation is a <em>residual</em>; under Gaussian noise, a smaller normalized residual provides stronger evidence.</p>
+            <label class="adapt-evidence-label" for="adaptEvidence">Residual for the mismatching mode <strong id="adaptEvidenceValue">1.50</strong></label>
+            <input id="adaptEvidence" type="range" min="0.5" max="3" step="0.05" value="1.5" />
+            <div class="adapt-residuals" id="adaptResidualText" aria-live="polite"></div>
+            <span class="adapt-step">02 / update mode weights</span>
+            <div class="adapt-belief-bars" aria-live="polite">
+              <div><span>Mode 1 · connected</span><div class="belief-track"><i id="adaptBarA"></i></div><strong id="adaptWeightA"></strong></div>
+              <div><span>Mode 2 · failed</span><div class="belief-track"><i id="adaptBarB"></i></div><strong id="adaptWeightB"></strong></div>
+            </div>
+            <div class="adapt-margin"><span class="adapt-step">03 / design for multiple modes</span><div class="display-equation">\[\sum_{m=1}^{2}p_{13,m}[t]\lambda_{13,m}[t].\]</div><strong id="adaptMarginText"></strong><p>The two likelihoods weight robustness margins in one response-synthesis problem. Both candidate modes remain in the constraints. The second step optimizes response performance with the weighted margin bounded by \(2\lambda^\star\).</p></div>
+          </div>
+        </div>
+        <p class="adapt-demo-caveat">The schematic uses two illustrative modes with undirected connections. One Bayesian update starts from equal priors, with matching residual 0.50 and numerical floor \(10^{-8}\). During operation, each node updates the mode probabilities over time, can reset those probabilities after a mode change, and may exchange information with other nodes.</p>
+      </div>
+      <div class="demo wide evidence-demo" id="adaptEvidencePlayer">
+        <span class="demo-label">Published simulation · Figure 2</span>
+        <h3 id="book-section-6">Regulation can recover before the mode estimate does</h3>
+        <div class="example-setup" role="group" aria-label="Example setup">
+          <div><strong class="example-setup-label">Network model</strong><p>\(x_{t+1}=A_{\xi_t}x_t+B_{\xi_t}u_t+w_t\).</p><p>Known candidate models; hidden active mode \(\xi_t\). Here \(x_t\) is the network state, \(u_t\) the control input and \(w_t\) the disturbance.</p></div>
+          <div><strong class="example-setup-label">Published trial setup</strong><p>25-node grid, 16 modes, 50 time steps. Localized SLS responses are updated from observations.</p><p>Bayesian trial: Gaussian noise, standard deviation 0.2. Merged-set trial: bounded noise, bound 0.3. The selector switches between separate recorded trials.</p></div>
+        </div>
+        <p>Compare the state trace with the two mode traces at the same time. A gap between the blue consensus estimate and the dashed true mode can persist after the state has returned near zero.</p>
+        <div class="evidence-controls" role="group" aria-label="Published adaptive controller trial">
+          <button type="button" data-adapt-trial="bayesian" aria-pressed="true">Bayesian · Gaussian noise</button>
+          <button type="button" data-adapt-trial="merged" aria-pressed="false">Merged sets · bounded noise</button>
+        </div>
+        <div class="evidence-controls" role="group" aria-label="Trajectory panel"><button type="button" data-adapt-panel="all" aria-pressed="true">All panels</button><button type="button" data-adapt-panel="state" aria-pressed="false">State</button><button type="button" data-adapt-panel="input" aria-pressed="false">Input</button><button type="button" data-adapt-panel="mode" aria-pressed="false">Mode estimate</button></div>
+        <div class="evidence-time"><button type="button" class="plain-button" id="adaptReplay">▶ Follow time</button><label for="adaptTime">Time</label><input id="adaptTime" type="range" min="0" max="49" step="1" value="8"><output id="adaptTimeValue" for="adaptTime">t = 8</output></div>
+        <figure class="evidence-figure"><svg id="adaptTrialViewport" viewBox="0 0 907 698" role="img" aria-labelledby="adaptTrialTitle"><title id="adaptTrialTitle">Published Bayesian grid trial: state, input and consensus versus true mode</title><image id="adaptTrialFigure" href="assets/adapt/algo4_sample.png" width="907" height="698" /></svg><span class="evidence-cursor" id="adaptTimeCursor" aria-hidden="true"></span></figure>
+        <p class="evidence-caption" id="adaptTrialReading" aria-live="polite"></p>
+        <p class="evidence-footnote">The cursor is a reading guide over the unchanged published image; it does not run a new simulation or recover numerical samples. These are separate sample trials under different noise models. <a id="adaptOriginalFigure" href="assets/adapt/algo4_sample.png" target="_blank" rel="noopener">Open the original figure ↗</a></p>
+        <details><summary>What the figure establishes</summary><p>The experiment illustrates regulation despite imperfect identification. It does not prove stability for every switching sequence. The likelihood-weighted mismatch objective, localized responses and bound on response changes work together in the proposed synthesis. A favorable mode estimate alone is insufficient.</p></details>
+      </div>
+      <div class="article adapt-results">
+        <h3 id="book-section-7">Results on the 25-node grid</h3>
+        <p>Across 20 trials of 50 steps, the two decentralized designs under bounded noise nearly matched centralized state regulation, despite lower rates of correct mode identification. The Bayesian design used Gaussian disturbances and is reported separately.</p>
+        <div class="adapt-results-scroll"><table class="adapt-results-table"><caption>Reported grid results · mean ± standard deviation</caption><thead><tr><th scope="col">Method</th><th scope="col">Noise</th><th scope="col">State X ↓</th><th scope="col">Input U</th><th scope="col">Correct mode</th></tr></thead><tbody>
+          <tr><th scope="row">1 · Centralized consistency</th><td>Bounded</td><td>24.317 ± 0.76</td><td>16.168 ± 0.65</td><td>99.6% ± 5 pp</td></tr>
+          <tr><th scope="row">2 · Decentralized separate</th><td>Bounded</td><td>24.488 ± 0.75</td><td>16.079 ± 0.66</td><td>91.1% ± 5 pp</td></tr>
+          <tr><th scope="row">3 · Decentralized merged</th><td>Bounded</td><td>24.338 ± 0.73</td><td>16.172 ± 0.68</td><td>91.3% ± 5 pp</td></tr>
+          <tr class="different-noise"><th scope="row">4 · Bayesian, decentralized</th><td>Gaussian</td><td>26.529 ± 1.10</td><td>17.372 ± 0.83</td><td>67.6% ± 10 pp</td></tr>
+          <tr class="adapt-unstable"><th scope="row">5 · Fixed uniform robust</th><td>Both</td><td colspan="3">Unstable; no grid metrics reported</td></tr>
+        </tbody></table></div>
+        <p class="adapt-results-note">\(X=\frac1{T_{\mathrm{sim}}}\sum_{t=1}^{T_{\mathrm{sim}}}\|x_t\|^2\) measures state size (lower is better disturbance rejection); \(U=\frac1{T_{\mathrm{sim}}}\sum_{t=0}^{T_{\mathrm{sim}}-1}\|u_t\|^2\) measures control effort, with \(T_{\mathrm{sim}}=50\). “Correct mode” is the fraction of time steps with a correct consensus estimate, not the confidence of any one node; pp means percentage points. Methods 1–3 use disturbances bounded by 0.3; method 4 uses Gaussian noise with standard deviation 0.2. The fixed uniform controller (5) was reported unstable and omitted from the paper’s numeric table.</p>
+        <p class="source-note">Source: <a href="https://arxiv.org/pdf/2408.15789" target="_blank" rel="noopener">Han, Kim &amp; Choo, <em>A Stochastic Robust Adaptive Systems Level Approach to Stabilizing Large-Scale Uncertain Markovian Jump Linear Systems</em></a>, Eq. (12), Eq. (17), Tables I–II and Section V.</p>
+      </div>
+    </section></main><aside class="continue-reading article" aria-label="Continue reading"><p class="chapter-number">Continue the paper</p><a class="next-chapter" data-next-topic="predict" href="predict.html"><span class="next-label">Predict</span><strong>When does sharing more forecasts stop helping?</strong><span aria-hidden="true">→</span></a><div class="related-chapters"><a data-topic="predict" href="predict.html">Predict <span aria-hidden="true">↗</span></a><a data-topic="learn" href="learn.html">Learn <span aria-hidden="true">↗</span></a><a data-topic="optimize" href="optimize.html">Optimize <span aria-hidden="true">↗</span></a></div><a class="return-home" href="index.html">← Return to the introduction</a></aside><footer><div><strong>Learning, Adapting, and Certifying Control Policies in System-Level Coordinates</strong><br>CDC 2026 tutorial</div><a href="#">Back to top ↑</a></footer></div><script src="app.js?v=3812321c0248"></script>
+<script src="reading.js?v=69d16a38e18f"></script>
+<script src="textbook.js?v=179c9f31cd53"></script>
+<script src="adapt-evidence.js?v=a6746d8749f8"></script>
+</body></html>

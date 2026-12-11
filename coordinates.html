@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head><script src="comparison-links.js?v=479dbe201f70"></script>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="System-level coordinates for control: the CDC 2026 tutorial, with derivations, figures, and working examples." />
+  <title>Standard and system-level coordinates — System-Level Coordinates</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+  <script>
+    window.MathJax = { tex: { inlineMath: [['\\(','\\)']], displayMath: [['\\[','\\]']] }, svg: { fontCache: 'global' } };
+  </script>
+  <script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="style.css?v=5c8fab47ed87" />
+<link rel="stylesheet" href="navigation.css?v=6d038d267beb" />
+<link rel="stylesheet" href="editorial.css?v=af5e46ab794f" />
+<link rel="stylesheet" href="textbook.css?v=b952c3a7f6aa" /><link rel="stylesheet" href="example-setups.css?v=1e1d01dcc4cd" /><link rel="stylesheet" href="foundations.css?v=89038f106d06" /></head>
+<body class="chapter-page"><div class="progress"><span id="progressBar"></span></div><a class="book-skip" href="#book-content">Skip to content</a>
+<header class="book-topbar"><a class="book-brand" href="index.html"><span class="book-brand-kicker">CDC 2026 tutorial</span><span class="book-brand-title">System-level coordinates</span></a><nav class="book-parts" aria-label="Tutorial parts"><a class="book-part-tab is-current" aria-current="true" href="index.html"><span class="book-part-tab-num">Part I</span><span class="book-part-tab-name">Foundations</span></a><a class="book-part-tab" href="adapt.html"><span class="book-part-tab-num">Part II</span><span class="book-part-tab-name">Applications</span></a></nav><nav class="book-crumbs" aria-label="You are here"><ol><li><a href="coordinates.html" aria-current="page">Coordinates</a></li><li class="book-crumb-section" hidden><span data-book-section></span></li></ol></nav><button class="book-menu-toggle" type="button" aria-controls="book-sidebar" aria-expanded="false">Contents <span aria-hidden="true">☰</span></button></header>
+<div class="book-menu-shade" hidden></div>
+<aside class="book-sidebar" id="book-sidebar" aria-label="Tutorial navigation"><div class="book-contents"><div class="book-part is-current-part" data-part="I"><a class="book-part-label" id="book-foundations-label" href="index.html"><span class="book-part-kicker">Part I</span><span class="book-part-name">Foundations</span></a><nav class="book-part-list" aria-labelledby="book-foundations-label"><ol class="book-chapters"><li class="book-chapter"><a href="index.html"><span>Introduction</span></a></li><li class="book-chapter is-current"><a href="coordinates.html" aria-current="page"><span>Coordinates</span></a><ol class="book-subpages"><li class="book-chapter"><a href="coordinate-notes.html"><span>Controller derivations</span></a></li></ol></li></ol></nav></div><div class="book-part" data-part="II"><a class="book-part-label" id="book-applications-label" href="adapt.html"><span class="book-part-kicker">Part II</span><span class="book-part-name">Applications</span></a><nav class="book-paths" aria-labelledby="book-applications-label"><a class="book-path gateway-adapt" href="adapt.html"><svg class="gateway-icon" viewBox="0 0 60 44" aria-hidden="true"><path d="M8 22H28L49 7M28 22L49 37"/><path class="icon-secondary" d="M8 22L49 7"/><circle cx="8" cy="22" r="4"/><circle cx="28" cy="22" r="4"/><circle cx="49" cy="7" r="4"/><circle cx="49" cy="37" r="4"/></svg><span>Adapt</span></a><a class="book-path gateway-predict" href="predict.html"><svg class="gateway-icon" viewBox="0 0 60 44" aria-hidden="true"><path class="icon-secondary" d="M6 37H55M30 5V37"/><path d="M6 30C15 30 16 12 30 21"/><path class="icon-forecast" d="M30 21C40 30 40 6 55 10"/></svg><span>Predict</span></a><a class="book-path gateway-learn" href="learn.html"><svg class="gateway-icon" viewBox="0 0 60 44" aria-hidden="true"><path class="icon-secondary" d="M8 22L30 7L52 22L30 37ZM8 22H52M30 7V37"/><circle cx="8" cy="22" r="4"/><circle cx="30" cy="7" r="4"/><circle cx="30" cy="37" r="4"/><circle cx="52" cy="22" r="4"/></svg><span>Learn</span></a><a class="book-path gateway-optimize" href="optimize.html"><svg class="gateway-icon" viewBox="0 0 60 44" aria-hidden="true"><path class="icon-secondary" d="M5 5C10 44 50 44 55 5"/><path d="M10 13L20 25L32 31L37 30"/><circle cx="10" cy="13" r="2.5"/><circle cx="20" cy="25" r="2.5"/><circle cx="32" cy="31" r="2.5"/></svg><span>Optimize</span></a></nav></div></div><section class="book-onpage" aria-labelledby="book-onpage-label"><div class="book-onpage-head" id="book-onpage-label">On this page</div><nav class="book-toc" aria-labelledby="book-onpage-label"><ol><li><a class="book-toc-l1" href="#book-section-3">Plant and disturbance</a></li><li><a class="book-toc-l1" href="#book-section-4">Choosing a feedback gain</a></li><li><a class="book-toc-l1" href="#book-section-6">Choosing a filter for the prediction error</a></li><li><a class="book-toc-l1" href="#book-section-8">Choosing the state response</a></li><li><a class="book-toc-l1" href="#selected-controllers">Feedback laws for the selected responses</a></li></ol></nav></section></aside><div class="book-content" id="book-content" tabindex="-1"><nav class="chapter-nav" aria-label="Chapters"><div class="chapter-nav-inner"><a class="home-link" href="index.html">← Home</a><div class="chapter-nav-links"><a href="adapt.html">ADAPT</a><a href="predict.html">PREDICT</a><a href="learn.html">LEARN</a><a href="optimize.html">OPTIMIZE</a></div></div></nav><main><section id="coordinates" class="chapter foundations-figures">
+      <div class="article" id="coordinateExamples">
+        <p class="chapter-number">Part I · Coordinates</p><h2 id="book-section-1">Direct and system-level coordinates for a scalar integrator</h2>
+        <p>We first compute how the state responds to a unit disturbance when a proportional controller closes the <a href="index.html#coordinateDemo">feedback loop</a>. The Youla example shows how filtering the prediction error changes that response. In the system-level synthesis (SLS) example, we prescribe the state response and use the plant equation to find the inputs that produce it.</p>
+        <h3 id="book-section-3">Plant and disturbance</h3>
+        <p>The controller measures the state exactly. At each time step the input and the disturbance add to the current state.</p>
+        <div class="display-equation">\[x_{t+1}=x_t+u_t+w_t.\]</div>
+        <p>The plant and controller start at rest. A unit disturbance at time zero moves the state to \(x_1=1\). All later disturbances are zero, so from then on each change in state is exactly the input applied at that step. The solid curve shows the state and the dashed curve shows the input.</p>
+      </div>
+      <div class="article coordinate-example" id="directExample">
+        <h3 id="book-section-4">Choosing a feedback gain</h3>
+        <p>With the law \(u_t=kx_t\), the controller applies a fixed multiple of the measured state. Substituting this law into the plant equation gives \(x_{t+1}=(1+k)x_t\) after the disturbance. The number \(1+k\) is the closed-loop pole. Its magnitude tells us whether the displacement decays.</p>
+      </div>
+      <div class="demo wide split-demo coordinate-response-demo" id="directResponseDemo" aria-label="Feedback gain and closed-loop stability">
+        <div class="demo-copy">
+          <p id="book-section-5" class="plot-instruction">Set \(k=-1\). The input cancels the displacement in one step. Move the gain below \(-1\) and the state changes sign at each step. The oscillations decay as long as \(|1+k|&lt;1\).</p>
+          <div class="plot-controls">
+            <label class="slider-label" for="kSlider">Feedback gain <strong id="kValue">k = −0.60</strong></label>
+            <input id="kSlider" type="range" min="-2.6" max="0.6" step="0.02" value="-0.6" />
+            <div class="metrics"><div><span>Closed-loop pole</span><strong id="poleValue">0.40</strong></div><div><span>Status</span><strong id="stabilityValue" class="good">stable</strong></div></div>
+          </div>
+        </div>
+        <figure class="coordinate-response-plot"><canvas id="scalarCanvas" width="760" height="430" aria-label="Direct coordinates: impulse responses of state and control input"></canvas><figcaption><span class="state-key">State \(x_t\)</span><span class="input-key">Input \(u_t\)</span><small>Unit disturbance at time 0</small></figcaption></figure>
+
+      </div>
+      <div class="article coordinate-example" id="youlaExample">
+        <h3 id="book-section-6">Choosing a filter for the prediction error</h3>
+        <p>Changing the gain changed the whole trajectory, including the signal on which the gain acts. There is another signal we can compute from the same measurements. The model predicts the current state as \(x_{t-1}+u_{t-1}\). Subtracting this prediction from the measurement gives</p>
+        <div class="display-equation">\[x_t-(x_{t-1}+u_{t-1})=w_{t-1}.\]</div>
+        <p>For a given disturbance sequence, every controller sees the same prediction error. We pass that error through a filter \(\mathcal Q\) and subtract its output from the base action \(-x_t\). The filter is our design variable. In this example the slider keeps its pole inside the unit disk, so every choice of gain gives a stabilizing controller.</p>
+      </div>
+      <div class="demo wide split-demo coordinate-response-demo" id="youlaResponseDemo" aria-label="Response shaping with a stable Youla filter">
+        <div class="demo-copy">
+          <p id="book-section-7" class="plot-instruction">At time 1 the prediction error is one and the filter produces a correction of \(q\). The base action cancels \(x_1=1\), leaving \(x_2=-q\). Vary the gain \(q\) to see this point move. The pole \(a\) sets the ratio between successive states from then on. Its magnitude stays below one, so the response decays.</p>
+          <div class="plot-controls">
+            <label class="slider-label" for="qSlider">Youla gain <strong id="qValue">q = 1.50</strong></label><input id="qSlider" type="range" min="-8" max="8" step="0.1" value="1.5" />
+            <label class="slider-label" for="aSlider">Youla pole <strong id="aValue">a = 0.70</strong></label><input id="aSlider" type="range" min="-0.9" max="0.9" step="0.05" value="0.7" />
+            <div class="metrics"><div><span>Design pole</span><strong id="youlaPoleValue">0.70</strong></div><div><span>Closed loop</span><strong class="good">stable</strong></div></div>
+          </div>
+        </div>
+        <figure class="coordinate-response-plot"><canvas id="youlaCanvas" width="760" height="430" aria-label="Youla coordinates: impulse responses of state and control input"></canvas><figcaption><span class="state-key">State \(x_t\)</span><span class="input-key">Input \(u_t\)</span><small>Unit disturbance at time 0</small></figcaption></figure>
+
+      </div>
+      <div class="article coordinate-example" id="slsExample">
+        <h3 id="book-section-8">Choosing the state response</h3>
+        <p>The Youla filter shapes the response through a correction to the base action. State-feedback system-level synthesis (SLS) lets us choose the response directly. We specify two maps, one from disturbances to states and one from disturbances to inputs. The plant equation determines which pairs a controller can realize.</p>
+        <p>Suppose we want the state to take the values \(c\) and \(d\) at times 2 and 3 and return to zero at time 4. Starting at \(x_1=1\), reaching \(x_2=c\) requires the input \(u_1=c-1\). The next two inputs follow by the same reasoning. During operation, the controller reconstructs past disturbances from state measurements and uses that history to produce the prescribed input response.</p>
+      </div>
+      <div class="demo wide split-demo coordinate-response-demo" id="slsResponseDemo" aria-label="Designing the state and input responses">
+        <div class="demo-copy">
+          <p id="book-section-9" class="plot-instruction">Choose the two marked states with the sliders. The input curve shows the effort required to reach each point and bring the state back to zero.</p>
+          <div class="plot-controls">
+            <div class="sls-coefficient sls-coefficient-c"><label class="slider-label" for="slsCSlider"><span><i aria-hidden="true"></i>State at time 2</span><strong id="slsCValue">c = 0.40</strong></label><input id="slsCSlider" type="range" min="-2" max="2" step="0.05" value="0.4" aria-describedby="slsCHint" /><p id="slsCHint">\(x_2=c\)</p></div>
+            <div class="sls-coefficient sls-coefficient-d"><label class="slider-label" for="slsDSlider"><span><i aria-hidden="true"></i>State at time 3</span><strong id="slsDValue">d = 0.10</strong></label><input id="slsDSlider" type="range" min="-2" max="2" step="0.05" value="0.1" aria-describedby="slsDHint" /><p id="slsDHint">\(x_3=d\)</p></div>
+            <div class="metrics"><div><span>State energy ∑ xₜ²</span><strong id="slsStateEnergy">1.17</strong></div><div><span>Input energy ∑ uₜ²</span><strong id="slsInputEnergy">0.46</strong></div></div>
+          </div>
+        </div>
+        <figure class="coordinate-response-plot"><canvas id="slsCanvas" width="760" height="430" aria-label="SLS impulse response: coefficient c highlights state x2 and coefficient d highlights state x3"></canvas><figcaption><span class="state-key">State \(x_t\)</span><span class="input-key">Input \(u_t\)</span><span class="sls-point-key sls-point-c">\(c= x_2\)</span><span class="sls-point-key sls-point-d">\(d= x_3\)</span><small>Unit disturbance at time 0</small></figcaption></figure>
+        <div class="coordinate-demo-notes"><p id="slsReading" class="small-note" aria-live="polite"></p></div>
+      </div>
+      <div class="article">
+        <p>Each point on the state curve is one coefficient of the disturbance-to-state response. For instance, \(c\) is the contribution of a unit disturbance two steps later. Linearity gives the response to a sequence of disturbances by adding these shifted responses. This is why the two plotted curves specify a controller design for disturbances beyond the single impulse used in the figure.</p>
+        <p>The <a href="coordinate-notes.html">controller derivations</a> give the realizability condition and the feedback laws behind all three plots.</p>
+        <p id="book-section-2">The <a href="index.html#coordinateDemo">comparison animation</a> shows how these response calculations fit the general definition.</p>
+      </div>
+      <div class="article selected-controllers">
+        <h3 id="selected-controllers">Feedback laws for the selected responses</h3>
+        <p>The formulas below use the values currently selected in the Youla and SLS plots. Each maps the measured state to the applied input. Their derivation also gives causal implementations using stored states and inputs.</p>
+        <h4>Youla controller</h4>
+          <div class="sls-controller-equation"><math id="youlaController" display="block" aria-label="Recovered Youla feedback controller K of z"></math></div>
+        <h4>SLS controller</h4>
+          <div class="sls-controller-equation"><math id="slsController" display="block" aria-label="Feedback controller K of z"></math></div>
+        <p><a href="coordinate-notes.html">Derive these feedback laws</a></p>
+      </div>
+    </section>
+</main><aside class="continue-reading article" aria-label="Continue reading"><p class="chapter-number">Continue the paper</p><a class="next-chapter" data-next-topic="adapt" href="adapt.html"><span class="next-label">Adapt</span><strong>How can control adapt before the network is fully identified?</strong><span aria-hidden="true">→</span></a><div class="related-chapters"><a data-topic="adapt" href="adapt.html">Adapt <span aria-hidden="true">↗</span></a><a data-topic="predict" href="predict.html">Predict <span aria-hidden="true">↗</span></a><a data-topic="learn" href="learn.html">Learn <span aria-hidden="true">↗</span></a><a data-topic="optimize" href="optimize.html">Optimize <span aria-hidden="true">↗</span></a></div><a class="return-home" href="index.html">← Return to the introduction</a></aside><footer><div><strong>Learning, Adapting, and Certifying Control Policies in System-Level Coordinates</strong><br>CDC 2026 tutorial</div><a href="#">Back to top ↑</a></footer></div><script src="app.js?v=3812321c0248"></script>
+<script type="module">import {directResponse,youlaResponse,slsResponse,slsController} from "data:text/javascript;base64,Ly8gWmVybyBpbml0aWFsIHN0YXRlOyB3W3RdIGVudGVycyB4W3QrMV0gPSB4W3RdICsgdVt0XSArIHdbdF0uCmV4cG9ydCBmdW5jdGlvbiBkaXJlY3RSZXNwb25zZShrLCB3KSB7CiAgY29uc3QgeCA9IEFycmF5KHcubGVuZ3RoKS5maWxsKDApLCB1ID0gQXJyYXkody5sZW5ndGgpLmZpbGwoMCk7CiAgZm9yIChsZXQgdCA9IDA7IHQgPCB3Lmxlbmd0aDsgdCsrKSB7CiAgICB1W3RdID0gayAqIHhbdF07CiAgICBpZiAodCArIDEgPCB3Lmxlbmd0aCkgeFt0ICsgMV0gPSB4W3RdICsgdVt0XSArIHdbdF07CiAgfQogIHJldHVybiB7eCwgdX07Cn0KCmV4cG9ydCBmdW5jdGlvbiB5b3VsYVJlc3BvbnNlKHEsIGEsIHcpIHsKICAvLyBZKHcpPXpeLTEgdzsgcz1RIFkodyk7IEIgcmVjb25zdHJ1Y3RzIGJvdGggdHJhamVjdG9yaWVzLgogIGNvbnN0IHggPSBbXSwgdSA9IFtdLCBzID0gW107CiAgZm9yIChsZXQgdCA9IDA7IHQgPCB3Lmxlbmd0aDsgdCsrKSB7CiAgICBjb25zdCBkZWxheWVkVyA9IHdbdCAtIDFdID8/IDAsIGRlbGF5ZWRTID0gc1t0IC0gMV0gPz8gMDsKICAgIHNbdF0gPSBxICogZGVsYXllZFcgKyBhICogZGVsYXllZFM7CiAgICB4W3RdID0gZGVsYXllZFcgLSBkZWxheWVkUzsKICAgIHVbdF0gPSAtZGVsYXllZFcgLSBzW3RdICsgZGVsYXllZFM7CiAgfQogIHJldHVybiB7eCwgdX07Cn0KCmV4cG9ydCBmdW5jdGlvbiBzbHNDb250cm9sbGVyKGMsIGQpIHsKICAvLyBDb2VmZmljaWVudHMgaW4gYXNjZW5kaW5nIHBvd2VycyBvZiB6Xi0xLCBhZnRlciBjYW5jZWxpbmcgb25lIGRlbGF5LgogIHJldHVybiB7bnVtZXJhdG9yOltjLTEsZC1jLC1kXSxkZW5vbWluYXRvcjpbMSxjLGRdfTsKfQoKZXhwb3J0IGZ1bmN0aW9uIHNsc1Jlc3BvbnNlKGMsIGQsIHcpIHsKICAvLyBRPVtQaGlfeDtQaGlfdV0sIFk9SSwgQiBkdXBsaWNhdGVzIHggYXMgdGhlIG1lYXN1cmVkIG91dHB1dCB5LgogIGNvbnN0IHggPSBbXSwgdSA9IFtdOwogIGZvciAobGV0IHQgPSAwOyB0IDwgdy5sZW5ndGg7IHQrKykgewogICAgY29uc3QgdzE9d1t0LTFdPz8wLCB3Mj13W3QtMl0/PzAsIHczPXdbdC0zXT8/MDsKICAgIHhbdF09dzErYyp3MitkKnczOwogICAgdVt0XT0oYy0xKSp3MSsoZC1jKSp3Mi1kKnczOwogIH0KICByZXR1cm4ge3gsdX07Cn0K";
+
+const $=s=>document.querySelector(s);
+const impulse=Array.from({length:19},(_,t)=>t===0?1:0);
+const number=v=>v.toFixed(2).replace('-','−');
+
+function plot(canvas,{x,u},limit=false,{horizon=18,highlights=[]}={}){
+  const width=canvas.getBoundingClientRect().width;
+  if(!width)return;
+  const height=width*430/760, ratio=window.devicePixelRatio||1;
+  canvas.width=Math.round(width*ratio);canvas.height=Math.round(height*ratio);
+  const ctx=canvas.getContext('2d');ctx.setTransform(ratio,0,0,ratio,0,0);
+  const mobile=width<450, margin={l:mobile?39:52,r:17,t:24,b:40};
+  const raw=Math.max(1,...x.map(Math.abs),...u.map(Math.abs))*1.18;
+  const bound=limit?Math.min(25,raw):raw;
+  const X=t=>margin.l+t/horizon*(width-margin.l-margin.r);
+  const Y=v=>margin.t+(bound-v)/(2*bound)*(height-margin.t-margin.b);
+  ctx.fillStyle='#fcfcfa';ctx.fillRect(0,0,width,height);
+  ctx.font='11px sans-serif';ctx.lineWidth=1;
+  for(let i=0;i<=4;i++){
+    const value=-bound+i*bound/2,py=Y(value);
+    ctx.strokeStyle=value===0?'#a8b1b4':'#e4e7e5';ctx.beginPath();ctx.moveTo(X(0),py);ctx.lineTo(X(horizon),py);ctx.stroke();
+    ctx.fillStyle='#657278';ctx.fillText(value.toFixed(1),4,py+4);
+  }
+  for(let t=0;t<=horizon;t+=horizon===6?1:3){ctx.fillStyle='#657278';ctx.fillText(String(t),X(t)-4,height-23);}
+  ctx.fillText('time t',width/2-15,height-5);
+  ctx.fillText('state / input',margin.l,14);
+  ctx.save();ctx.beginPath();ctx.rect(margin.l,margin.t,width-margin.l-margin.r,height-margin.t-margin.b);ctx.clip();
+  for(const [values,color,dashed] of [[u,'#b36549',true],[x,'#315f72',false]]){
+    ctx.strokeStyle=color;ctx.lineWidth=2;ctx.setLineDash(dashed?[5,4]:[]);ctx.beginPath();
+    values.forEach((v,t)=>{if(t===0)ctx.moveTo(X(t),Y(v));else ctx.lineTo(X(t),Y(v));});ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle=color;values.forEach((v,t)=>{ctx.beginPath();if(dashed)ctx.rect(X(t)-2.5,Y(v)-2.5,5,5);else ctx.arc(X(t),Y(v),3,0,Math.PI*2);ctx.fill();});
+  }
+  ctx.restore();
+  for(const {t,color,label,active} of highlights){
+    const px=X(t),py=Y(x[t]);
+    ctx.save();ctx.fillStyle=color;ctx.globalAlpha=.14;ctx.beginPath();ctx.arc(px,py,active?15:11,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
+    ctx.beginPath();ctx.arc(px,py,6,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();
+    const labelY=py<margin.t+28?py+28:py-20;
+    ctx.strokeStyle=color;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(px,py+(labelY>py?9:-9));ctx.lineTo(px,labelY+(labelY>py?-10:5));ctx.stroke();
+    ctx.font='600 12px Inter, sans-serif';ctx.textAlign='center';
+    const labelWidth=ctx.measureText(label).width;ctx.fillStyle='#fcfcfa';ctx.fillRect(px-labelWidth/2-4,labelY-12,labelWidth+8,16);
+    ctx.fillStyle=color;ctx.fillText(label,px,labelY);ctx.restore();
+  }
+  if(limit&&raw>25){ctx.fillStyle='#9b4834';ctx.fillText('Response exceeds the plotted range',margin.l+4,margin.t+14);}
+}
+
+function drawDirect(){
+  const k=+$('#kSlider').value,pole=1+k;
+  $('#kValue').textContent='k = '+number(k);$('#poleValue').textContent=number(pole);
+  const stable=Math.abs(pole)<1-1e-10,marginal=Math.abs(Math.abs(pole)-1)<1e-10;
+  $('#stabilityValue').textContent=stable?'stable':marginal?'marginal':'unstable';
+  $('#stabilityValue').className=stable?'good':'bad';
+  plot($('#scalarCanvas'),directResponse(k,impulse),true);
+}
+function drawYoula(){
+  const q=+$('#qSlider').value,a=+$('#aSlider').value;
+  $('#qValue').textContent='q = '+number(q);$('#aValue').textContent='a = '+number(a);
+  $('#youlaPoleValue').textContent=number(a);
+  $('#youlaController').innerHTML=`<mrow><mi>𝒦</mi><mo>(</mo><mi>z</mi><mo>)</mo><mo>=</mo><mfrac><mrow>${controllerPolynomial([-(1+q),a+q])}</mrow><mrow>${controllerPolynomial([1,-(a+q)])}</mrow></mfrac></mrow>`;
+  plot($('#youlaCanvas'),youlaResponse(q,a,impulse));
+}
+function controllerPolynomial(coefficients){
+  const terms=[];
+  coefficients.forEach((coefficient,power)=>{
+    if(Math.abs(coefficient)<1e-10)return;
+    const sign=coefficient<0?'<mo>−</mo>':terms.length?'<mo>+</mo>':'';
+    const value=Math.abs(coefficient).toFixed(2);
+    const delay=power?`<msup><mi>z</mi><mn>−${power}</mn></msup>`:'';
+    terms.push(`${sign}<mn>${value}</mn>${delay}`);
+  });
+  return terms.join('')||'<mn>0</mn>';
+}
+function drawSls(){
+  const c=+$('#slsCSlider').value,d=+$('#slsDSlider').value;
+  const response=slsResponse(c,d,impulse);
+  $('#slsCValue').textContent='c = '+number(c);$('#slsDValue').textContent='d = '+number(d);
+  const controller=slsController(c,d);
+  $('#slsController').innerHTML=`<mrow><mi>𝒦</mi><mo stretchy="false">(</mo><mi>z</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow>${controllerPolynomial(controller.numerator)}</mrow><mrow>${controllerPolynomial(controller.denominator)}</mrow></mfrac></mrow>`;
+  $('#slsStateEnergy').textContent=number(response.x.reduce((sum,v)=>sum+v*v,0));
+  $('#slsInputEnergy').textContent=number(response.u.reduce((sum,v)=>sum+v*v,0));
+  $('#slsReading').textContent=`x₂ = ${number(c)}, x₃ = ${number(d)}. The corresponding inputs are u₁ = ${number(c-1)}, u₂ = ${number(d-c)}, u₃ = ${number(-d)}. Both trajectories are zero from time 4.`;
+  plot($('#slsCanvas'),response,false,{horizon:6,highlights:[
+    {t:2,color:'#007c91',label:'c = x₂',active:document.activeElement?.id==='slsCSlider'},
+    {t:3,color:'#9c3f82',label:'d = x₃',active:document.activeElement?.id==='slsDSlider'}
+  ]});
+  $('#slsCanvas').setAttribute('aria-label',`SLS impulse response: highlighted state x2 equals c = ${number(c)}; highlighted state x3 equals d = ${number(d)}. State and input are zero from time 4.`);
+}
+$('#kSlider').addEventListener('input',drawDirect);
+for(const id of ['#qSlider','#aSlider'])$(id).addEventListener('input',drawYoula);
+for(const id of ['#slsCSlider','#slsDSlider']){for(const event of ['input','focus','blur'])$(id).addEventListener(event,drawSls);}
+const observer=new ResizeObserver(()=>{drawDirect();drawYoula();drawSls();});
+for(const id of ['#scalarCanvas','#youlaCanvas','#slsCanvas'])observer.observe($(id).parentElement);
+drawDirect();drawYoula();drawSls();
+</script>
+<script src="reading.js?v=69d16a38e18f"></script>
+<script src="textbook.js?v=179c9f31cd53"></script>
+</body></html>

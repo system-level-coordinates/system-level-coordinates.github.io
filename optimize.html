@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="System-level coordinates for control: the CDC 2026 tutorial, with derivations, figures, and working examples." />
+  <title>Optimize — System-Level Coordinates</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+  <script>
+    window.MathJax = { tex: { inlineMath: [['\\(','\\)']], displayMath: [['\\[','\\]']] }, svg: { fontCache: 'global' } };
+  </script>
+  <script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="style.css?v=5c8fab47ed87" />
+<link rel="stylesheet" href="navigation.css?v=6d038d267beb" />
+<link rel="stylesheet" href="editorial.css?v=af5e46ab794f" />
+<link rel="stylesheet" href="textbook.css?v=b952c3a7f6aa" /><link rel="stylesheet" href="example-setups.css?v=1e1d01dcc4cd" /></head>
+<body class="chapter-page"><div class="progress"><span id="progressBar"></span></div><a class="book-skip" href="#book-content">Skip to content</a>
+<header class="book-topbar"><a class="book-brand" href="index.html"><span class="book-brand-kicker">CDC 2026 tutorial</span><span class="book-brand-title">System-level coordinates</span></a><nav class="book-parts" aria-label="Tutorial parts"><a class="book-part-tab" href="index.html"><span class="book-part-tab-num">Part I</span><span class="book-part-tab-name">Foundations</span></a><a class="book-part-tab is-current" aria-current="true" href="adapt.html"><span class="book-part-tab-num">Part II</span><span class="book-part-tab-name">Applications</span></a></nav><nav class="book-crumbs" aria-label="You are here"><ol><li><a href="optimize.html" aria-current="page">Optimize</a></li><li class="book-crumb-section" hidden><span data-book-section></span></li></ol></nav><button class="book-menu-toggle" type="button" aria-controls="book-sidebar" aria-expanded="false">Contents <span aria-hidden="true">☰</span></button></header>
+<div class="book-menu-shade" hidden></div>
+<aside class="book-sidebar" id="book-sidebar" aria-label="Tutorial navigation"><div class="book-contents"><div class="book-part" data-part="I"><a class="book-part-label" id="book-foundations-label" href="index.html"><span class="book-part-kicker">Part I</span><span class="book-part-name">Foundations</span></a><nav class="book-part-list" aria-labelledby="book-foundations-label"><ol class="book-chapters"><li class="book-chapter"><a href="index.html"><span>Introduction</span></a></li></ol></nav></div><div class="book-part is-current-part" data-part="II"><a class="book-part-label" id="book-applications-label" href="adapt.html"><span class="book-part-kicker">Part II</span><span class="book-part-name">Applications</span></a><nav class="book-paths" aria-labelledby="book-applications-label"><a class="book-path gateway-adapt" href="adapt.html"><svg class="gateway-icon" viewBox="0 0 60 44" aria-hidden="true"><path d="M8 22H28L49 7M28 22L49 37"/><path class="icon-secondary" d="M8 22L49 7"/><circle cx="8" cy="22" r="4"/><circle cx="28" cy="22" r="4"/><circle cx="49" cy="7" r="4"/><circle cx="49" cy="37" r="4"/></svg><span>Adapt</span></a><a class="book-path gateway-predict" href="predict.html"><svg class="gateway-icon" viewBox="0 0 60 44" aria-hidden="true"><path class="icon-secondary" d="M6 37H55M30 5V37"/><path d="M6 30C15 30 16 12 30 21"/><path class="icon-forecast" d="M30 21C40 30 40 6 55 10"/></svg><span>Predict</span></a><a class="book-path gateway-learn" href="learn.html"><svg class="gateway-icon" viewBox="0 0 60 44" aria-hidden="true"><path class="icon-secondary" d="M8 22L30 7L52 22L30 37ZM8 22H52M30 7V37"/><circle cx="8" cy="22" r="4"/><circle cx="30" cy="7" r="4"/><circle cx="30" cy="37" r="4"/><circle cx="52" cy="22" r="4"/></svg><span>Learn</span></a><a class="book-path gateway-optimize" href="optimize.html" aria-current="page"><svg class="gateway-icon" viewBox="0 0 60 44" aria-hidden="true"><path class="icon-secondary" d="M5 5C10 44 50 44 55 5"/><path d="M10 13L20 25L32 31L37 30"/><circle cx="10" cy="13" r="2.5"/><circle cx="20" cy="25" r="2.5"/><circle cx="32" cy="31" r="2.5"/></svg><span>Optimize</span></a></nav></div></div><section class="book-onpage" aria-labelledby="book-onpage-label"><div class="book-onpage-head" id="book-onpage-label">On this page</div><nav class="book-toc" aria-labelledby="book-onpage-label"><ol><li><a class="book-toc-l1" href="#opt-related-work">Related work</a></li><li><a class="book-toc-l1" href="#opt-problem">Learning to optimize</a></li><li><a class="book-toc-l1" href="#optimizerCoordinates">System-level coordinates for convergent algorithms</a></li><li><a class="book-toc-l1" href="#opt-system-level">The system-level coordinate</a></li><li><a class="book-toc-l1" href="#opt-mnist">MNIST</a></li></ol></nav></section></aside><div class="book-content" id="book-content" tabindex="-1"><nav class="chapter-nav" aria-label="Chapters"><div class="chapter-nav-inner"><a class="home-link" href="index.html">← Home</a><div class="chapter-nav-links"><a href="adapt.html">ADAPT</a><a href="predict.html">PREDICT</a><a href="learn.html">LEARN</a><a href="optimize.html" aria-current="page">OPTIMIZE</a></div></div></nav><main><section id="optimize" class="chapter"><div class="article">
+
+<p class="chapter-number">Part II · Optimize</p>
+
+<h2 id="book-section-1">System-Level Coordinates for Algorithm Design</h2>
+
+<p class="chapter-lead">We now show that the system-level coordinate principle extends beyond controller synthesis to the design of iterative optimization algorithms, where suitable coordinates allow us to optimize algorithmic performance while retaining convergence guarantees as the design map varies.</p>
+
+<h3 id="opt-related-work">Related work</h3>
+
+<p>In the attempt to provide a unifying take on the analysis and synthesis of optimization algorithms, the control theory and ML communities have increasingly interpreted iterative update rules as evolving discrete-time dynamical systems; we refer to the recent review and road-map paper [<span class="cite-ref"><a href="https://arxiv.org/abs/2401.14029" target="_blank" rel="noopener" aria-describedby="opt-lcss-4-1">Dörfler et al., 2024</a><span class="cite-card" id="opt-lcss-4-1" role="tooltip">Towards a systems theory of algorithms.</span></span>] for a comprehensive list of references. Notably, [<span class="cite-ref"><a href="https://doi.org/10.1137/15M1009597" target="_blank" rel="noopener" aria-describedby="opt-lcss-5-2">Lessard, Recht &amp; Packard, 2016</a><span class="cite-card" id="opt-lcss-5-2" role="tooltip">Analysis and design of optimization algorithms via integral quadratic constraints.</span></span>, <span class="cite-ref"><a href="https://arxiv.org/abs/2205.14264" target="_blank" rel="noopener" aria-describedby="opt-lcss-6-3">Lessard, 2022</a><span class="cite-card" id="opt-lcss-6-3" role="tooltip">The analysis of optimization algorithms: A dissipativity approach.</span></span>, <span class="cite-ref"><a href="https://arxiv.org/abs/2310.02015" target="_blank" rel="noopener" aria-describedby="opt-lcss-7-4">Goujaud, Dieuleveut &amp; Taylor, 2023</a><span class="cite-card" id="opt-lcss-7-4" role="tooltip">On fundamental proof structures in first-order optimization.</span></span>, <span class="cite-ref"><a href="https://doi.org/10.1137/21M1398598" target="_blank" rel="noopener" aria-describedby="opt-lcss-8-5">Scherer &amp; Ebenbauer, 2021</a><span class="cite-card" id="opt-lcss-8-5" role="tooltip">Convex synthesis of accelerated gradient algorithms.</span></span>] have studied robustness and worst-case performance of optimization algorithms, leading to the design of new methods with optimized convergence rates [<span class="cite-ref"><a href="https://doi.org/10.1137/15M1009597" target="_blank" rel="noopener" aria-describedby="opt-lcss-5-6">Lessard, Recht &amp; Packard, 2016</a><span class="cite-card" id="opt-lcss-5-6" role="tooltip">Analysis and design of optimization algorithms via integral quadratic constraints.</span></span>, <span class="cite-ref"><a href="https://doi.org/10.1137/21M1398598" target="_blank" rel="noopener" aria-describedby="opt-lcss-8-7">Scherer &amp; Ebenbauer, 2021</a><span class="cite-card" id="opt-lcss-8-7" role="tooltip">Convex synthesis of accelerated gradient algorithms.</span></span>] or sublinear regret guarantees in online optimization scenarios [<span class="cite-ref"><a href="https://proceedings.neurips.cc/paper_files/paper/2023/hash/745b7e084d5ca5afc07fb454ab2be522-Abstract-Conference.html" target="_blank" rel="noopener" aria-describedby="opt-lcss-9-8">Chen &amp; Hazan, 2023</a><span class="cite-card" id="opt-lcss-9-8" role="tooltip">Online control for meta-optimization.</span></span>]. All the results mentioned above are limited to convex objective functions. The paradigm of feedback optimization [<span class="cite-ref"><a href="https://arxiv.org/abs/2103.11329" target="_blank" rel="noopener" aria-describedby="opt-lcss-10-9">Hauswirth et al., 2021</a><span class="cite-card" id="opt-lcss-10-9" role="tooltip">Optimization algorithms as robust feedback controllers.</span></span>, <span class="cite-ref"><a href="https://arxiv.org/abs/2210.12088" target="_blank" rel="noopener" aria-describedby="opt-lcss-11-10">Belgioioso et al., 2022</a><span class="cite-card" id="opt-lcss-11-10" role="tooltip">Online feedback equilibrium seeking.</span></span>] implements optimization algorithms directly in closed-loop with dynamical systems, endowing them with the ability to self-regulate and converge towards the solution of desired nonlinear optimization programs.</p>
+
+<p>The paradigm of learning to optimize formulates algorithm design as a meta-optimization problem over update rules [<span class="cite-ref"><a href="https://arxiv.org/abs/1606.04474" target="_blank" rel="noopener" aria-describedby="opt-cite-andrychowicz2016learning-1">Andrychowicz et al., 2016</a><span class="cite-card" id="opt-cite-andrychowicz2016learning-1" role="tooltip">Learning to learn by gradient descent by gradient descent.</span></span>, <span class="cite-ref"><a href="https://www.jmlr.org/papers/v23/21-0308.html" target="_blank" rel="noopener" aria-describedby="opt-cite-chen2022learning-1">Chen et al., 2022</a><span class="cite-card" id="opt-cite-chen2022learning-1" role="tooltip">Learning to optimize: A primer and a benchmark.</span></span>]. As observed in [<span class="cite-ref"><a href="https://www.jmlr.org/papers/v23/21-0308.html" target="_blank" rel="noopener" aria-describedby="opt-lcss-12-11">Chen et al., 2022</a><span class="cite-card" id="opt-lcss-12-11" role="tooltip">Learning to optimize: A primer and a benchmark.</span></span>], when the distribution of sample problems is narrow, learned algorithms can overfit the tasks and discover shortcuts that classic algorithms do not take. When the distribution of sample problems is sufficiently varied, the algorithm’s performance transfers well to new tasks [<span class="cite-ref"><a href="https://arxiv.org/abs/1606.04474" target="_blank" rel="noopener" aria-describedby="opt-lcss-13-12">Andrychowicz et al., 2016</a><span class="cite-card" id="opt-lcss-13-12" role="tooltip">Learning to learn by gradient descent by gradient descent.</span></span>, <span class="cite-ref"><a href="https://arxiv.org/abs/1606.01885" target="_blank" rel="noopener" aria-describedby="opt-lcss-14-13">Li &amp; Malik, 2017a</a><span class="cite-card" id="opt-lcss-14-13" role="tooltip">Learning to optimize.</span></span>, <span class="cite-ref"><a href="https://arxiv.org/abs/1703.00441" target="_blank" rel="noopener" aria-describedby="opt-lcss-15-14">Li &amp; Malik, 2017b</a><span class="cite-card" id="opt-lcss-15-14" role="tooltip">Learning to optimize neural nets.</span></span>]. However, it has been observed that optimizers trained as per [<span class="cite-ref"><a href="https://arxiv.org/abs/1606.04474" target="_blank" rel="noopener" aria-describedby="opt-lcss-13-15">Andrychowicz et al., 2016</a><span class="cite-card" id="opt-lcss-13-15" role="tooltip">Learning to learn by gradient descent by gradient descent.</span></span>] may lack convergence guarantees on almost all unseen tasks [<span class="cite-ref"><a href="https://www.jmlr.org/papers/v23/21-0308.html" target="_blank" rel="noopener" aria-describedby="opt-lcss-12-16">Chen et al., 2022</a><span class="cite-card" id="opt-lcss-12-16" role="tooltip">Learning to optimize: A primer and a benchmark.</span></span>] – even when they are taken from the same task distribution [<span class="cite-ref"><a href="https://arxiv.org/abs/1703.00441" target="_blank" rel="noopener" aria-describedby="opt-lcss-15-17">Li &amp; Malik, 2017b</a><span class="cite-card" id="opt-lcss-15-17" role="tooltip">Learning to optimize neural nets.</span></span>].</p>
+
+<figure class="learn-ablation-figure">
+<img src="assets/l2o/andrychowicz-2016-fig1.webp" width="784" height="476" loading="lazy" alt="A coach sends parameter updates to an athlete, who returns an error signal.">
+<figcaption>The optimizer (left) is provided with performance of the optimizee (right) and proposes updates to increase the optimizee’s performance. [<a href="https://proceedings.neurips.cc/paper_files/paper/2016/file/fb87582825f9d28a8d42c5e5e5e8b23d-Paper.pdf#page=2" target="_blank" rel="noopener">Andrychowicz et al., 2016, Fig. 1</a>] [photos: Bobolas, 2009, Maley, 2011]</figcaption>
+</figure>
+
+<p>For convex objective functions, provable convergence guarantees of learned optimizers were considered in [<span class="cite-ref"><a href="https://doi.org/10.1609/aaai.v37i6.25950" target="_blank" rel="noopener" aria-describedby="opt-lcss-16-18">Heaton et al., 2023</a><span class="cite-card" id="opt-lcss-16-18" role="tooltip">Safeguarded learned convex optimization.</span></span>] by exploiting a conservative fall-back mechanism that switches to a fixed convergent algorithm when the learned updates are too aggressive. The same perspective extends more generally to the design of convergent fixed-point iterations [<span class="cite-ref"><a href="https://arxiv.org/abs/2508.00775" target="_blank" rel="noopener" aria-describedby="opt-cite-martin2025learning-1">Martin, Manchester &amp; Furieri, 2025</a><span class="cite-card" id="opt-cite-martin2025learning-1" role="tooltip">Learning to optimize with guarantees: A complete characterization of linearly convergent algorithms.</span></span>, <span class="cite-ref"><a href="https://arxiv.org/abs/2601.07665" target="_blank" rel="noopener" aria-describedby="opt-cite-martin2026learning-1">Martin &amp; Belgioioso, 2026</a><span class="cite-card" id="opt-cite-martin2026learning-1" role="tooltip">Learning to accelerate Krasnosel’skii-Mann fixed-point iterations with guarantees.</span></span>]; in this section, we focus on smooth nonconvex optimization problems.</p>
+
+<div aria-hidden="true"><span id="book-section-2"></span></div>
+
+<h3 id="opt-problem">Learning to optimize</h3>
+
+<p>Let \(\mathbb{S}_\beta\) denote the set of continuously differentiable functions \(f:\mathbb{R}^d\to\mathbb{R}\) that are bounded from below and have \(\beta\)-Lipschitz gradients. We consider optimization problems of the form</p>
+
+<div class="display-equation">
+\[\min_{x\in\mathbb{R}^d} ~ f(x),\]
+</div>
+
+<p>where \(f\in\mathbb{S}_\beta\). An iterative optimization algorithm is described by the recursion</p>
+
+<div class="display-equation" id="opt-algorithm">
+\[x_{t+1} = x_t+\pi_t[f](x_{0:t}), \qquad x_0\in\mathbb{R}^d.\]
+<span class="opt-eq-number">(56)</span>
+</div>
+
+<p>We say that an algorithm is square-sum convergent for \(f\) if, for every \(x_0\in\mathbb{R}^d\), the corresponding trajectory satisfies</p>
+
+<div class="display-equation">
+\[\boldsymbol{\pi}[f](\mathbf{x})\in\ell_2^d, \qquad \nabla f(\mathbf{x})\in\ell_2^d.\]
+</div>
+
+<p>We denote this property by \(\boldsymbol{\pi}\in\Sigma[f]\).</p>
+
+<p>Let \(\mathcal D_f\) be a distribution over objective functions in \(\mathbb{S}_\beta\), and let \(\mathcal D_0\) be a distribution over initial conditions. The goal is to choose \(\boldsymbol{\pi}\) by minimizing the expected finite-horizon performance of the trajectory generated by <a class="equation-ref" href="#opt-algorithm">(56)</a>, while retaining convergence for all functions in \(\mathbb{S}_\beta\):</p>
+
+<div id="opt-l2o-constrained">
+
+<div class="display-equation" id="opt-l2o-objective">
+\[\begin{aligned}\min_{\boldsymbol{\pi}}\quad &amp; \mathbb{E}_{f\sim\mathcal D_f,\;x_0\sim\mathcal D_0} \left[ \operatorname{MetaLoss}(f,\mathbf{x}) \right]\end{aligned}\]
+<span class="opt-eq-number">(57a)</span>
+</div>
+
+<div class="display-equation" id="opt-l2o-recursion">
+\[\begin{aligned}\text{subject to}\quad &amp; x_{t+1}=x_t+\pi_t[f](x_{0:t}),\end{aligned}\]
+<span class="opt-eq-number">(57b)</span>
+</div>
+
+<div class="display-equation" id="opt-l2o-constrained-converence-constraint">
+\[\boldsymbol{\pi}\in\Sigma[f], ~ \forall f\in\mathbb{S}_\beta.\]
+<span class="opt-eq-number">(57c)</span>
+</div>
+
+</div>
+
+<p>The meta-loss encodes the desired transient behavior of the algorithm on the training problems. A typical choice is</p>
+
+<div class="display-equation" id="opt-l2o-metaloss">
+\[\operatorname{MetaLoss}[f](\mathbf{x}) = \sum_{t=0}^{T} \alpha_t \|\nabla f(x_t)\|^2 + \gamma_t f(x_t),\]
+<span class="opt-eq-number">(58)</span>
+</div>
+
+<p>where \(\alpha_t,\gamma_t\geq 0\). The first term penalizes slow convergence to stationarity, while the second term penalizes the objective values reached along the trajectory. The purpose of the meta-optimization is to tune the algorithm to the problem instances of interest, while the constraint <a class="equation-ref" href="#opt-l2o-constrained-converence-constraint">(57c)</a> ensures that convergence is preserved on the whole function class \(\mathbb{S}_\beta\).</p>
+
+<h3 id="optimizerCoordinates">System-level coordinates for convergent algorithms</h3>
+
+<p>The recursion <a class="equation-ref" href="#opt-algorithm">(56)</a> can be viewed as a dynamical system. The state is the current candidate solution \(x_t\), the input is the update \(u_t\), and the measured signal is the gradient \(\nabla f(x_t)\). A base policy that belongs to \(\Sigma[f]\) for every \(f \in \mathbb{S}_\beta\) is given by the standard gradient descent algorithm,</p>
+
+<div class="display-equation">
+\[u_t=-\eta\nabla f(x_t), \qquad 0&lt;\eta&lt;\beta^{-1}.\]
+</div>
+
+<p>We then write the learned algorithm as a correction around this robustly convergent policy:</p>
+
+<div class="display-equation" id="opt-l2o-architecture">
+\[u_t = \mathcal A_t[Z_t,V_t](I_t) = -\eta\nabla f(x_t)+V_t[f](x_0),\]
+<span class="opt-eq-number">(59)</span>
+</div>
+
+<p>where \(V_t[f]\) is the context-dependent design map. Equivalently,</p>
+
+<div class="display-equation" id="opt-l2o-controlled-dynamics">
+\[\begin{aligned}x_{t+1} &amp;=\chi(x_t,\tilde{u}_t,x_0)\\ &amp;=  x_t-\eta\nabla f(x_t)+\tilde u_t, \\ &amp; \tilde{\mathbf u}=\mathcal{V}[f](x_0).\end{aligned}\]
+<span class="opt-eq-number">(60)</span>
+</div>
+
+<p>For fixed \(f\) and \(\eta\), let \(\mathbf{x} = \mathcal F(x_0, \tilde{\mathbf u})\), where \(\mathcal{F}=\mathrm{Soln}[\chi]\) is the solution operator of <a class="equation-ref" href="#opt-l2o-controlled-dynamics">(60)</a>. We have the following result.</p>
+
+<section class="learn-theorem" aria-labelledby="opt-theorem"><h4 id="opt-theorem">Theorem 5. System-level coordinates for convergent algorithms</h4>
+
+<p>Let \(0&lt;\eta&lt;\beta^{-1}\). For every causal design map \(\mathcal{V}\) such that</p>
+
+<div class="display-equation">
+\[\mathcal{V}[f](x_0)\in\ell_2^d\]
+</div>
+
+<p>for every \(f\in\mathbb{S}_\beta\) and \(x_0\in\mathbb{R}^d\), the update rule</p>
+
+<div class="display-equation">
+\[u_t = -\eta\nabla f(x_t)+V_t[f](x_0)\]
+</div>
+
+<p>is square-sum convergent for every \(f\in\mathbb{S}_\beta\).</p>
+
+<p>Conversely, for every update rule satisfying \(\boldsymbol{\pi}\in\Sigma(f)\) for every \(f\in\mathbb{S}_\beta\), there exists a causal design map \(\mathcal{V}\) satisfying \(\mathcal{V}[f](x_0)\in\ell_2^d\) such that the trajectories generated by</p>
+
+<div class="display-equation">
+\[u_t = -\eta\nabla f(x_t)+V_t[f](x_0)\]
+</div>
+
+<p>coincide with the trajectories generated by</p>
+
+<div class="display-equation">
+\[u_t=\pi_t[f](x_{0:t}),\]
+</div>
+
+<p>for every \(f\in\mathbb{S}_\beta\) and \(x_0\in\mathbb{R}^d\).</p>
+
+</section>
+
+<p>The theorem above establishes an algorithm-design analog of the parametrization in Theorem <a class="equation-ref" href="learn.html#learn-theorem-3">3</a>. From a dynamical system perspective of <a class="equation-ref" href="#opt-algorithm">(56)</a>, the gradient step acts as a strongly stabilizing base policy, and the stable correction \(\mathcal{V}[f](x_0)\) is the system-level coordinate. Therefore, the convergence-constrained problem <a class="equation-ref" href="#opt-l2o-constrained">(57)</a> can be written as the search over stable operators:</p>
+
+<div class="display-equation">
+\[\begin{aligned}\min_{\mathcal{V}\in \mathcal{L}_2}\quad &amp; \mathbb{E}_{f\sim\mathcal D_f,\;x_0\sim\mathcal D_0} \left[ \operatorname{MetaLoss}(f,\mathbf{x}) \right] \\ \text{subject to}\quad &amp; x_{t+1} = x_t-\eta\nabla f(x_t)+V_t[f](x_0).\end{aligned}\]
+</div>
+
+<p>Any admissible choice of \(\mathcal{V}\) yields a square-sum convergent algorithm. Conversely, every square-sum convergent algorithm is recovered by a suitable choice of \(\mathcal{V}\). Thus the convergence requirement is enforced by the coordinate class \(\mathcal{V}\in\mathcal{L}_2\), while the meta-loss can be optimized using standard finite-dimensional parametrizations of stable operators.</p>
+
+<div aria-hidden="true"><span id="book-section-4"></span></div>
+
+<h3 id="opt-system-level">The system-level coordinate</h3>
+
+<p>The complete characterization of convergent algorithms is <em>enabled by</em> setting up system-level coordinates within a corresponding architecture. We show that the design map \(V_t\) is indeed a system-level coordinate for the architecture <a class="equation-ref" href="#opt-l2o-architecture">(59)</a>. Let the context be \(\mathbb{Z}\) with \(Z_t=(f,\beta,\eta)\) for every \(t\geq0\). Define</p>
+
+<div class="display-equation">
+\[\tilde{\mathbf{y}} = \mathcal Y[\mathbb{Z}](x_0) = x_0.\]
+</div>
+
+<p>Then</p>
+
+<div class="display-equation">
+\[\tilde{\mathbf u} = \mathcal{Q}(\tilde{\mathbf{y}})\,,\]
+</div>
+
+<p>where \(\mathcal{Q}=\mathcal{V}[f]\).</p>
+
+<p>Then we have \(\tilde{\mathbf{u}} = \mathcal{Q}(\tilde{\mathbf{y}})=\mathcal{V}[f](x_0)\) and</p>
+
+<div class="display-equation">
+\[\begin{aligned}&amp;(\mathbf{x},\mathbf{y},\mathbf{u}) = \mathcal{B}[\mathbb{Z}](x_0,\tilde{\mathbf{u}})\\ &amp;= \Bigl(\mathcal{F}\bigl(x_0,\mathcal{V}[f](x_0)\bigr),\\ &amp;\qquad \nabla f\bigl(\mathcal{F}(x_0,\mathcal{V}[f](x_0))\bigr),\\ &amp;\qquad -\eta\,\nabla f\bigl(\mathcal{F}(x_0,\mathcal{V}[f](x_0))\bigr) + \mathcal{V}[f](x_0)\Bigr),\end{aligned}\]
+</div>
+
+<p>where \(\mathbf{y}\) denotes the trajectory of gradient values. The expression above complies with <a class="equation-ref" href="index.html#book-section-5">(6a)</a>-<a class="equation-ref" href="index.html#book-section-5">(6c)</a>. The operators \(\mathcal Y[\mathbb{Z}]\) and \(\mathcal B[\mathbb{Z}]\) are independent of \(\mathcal{V}\). Hence \(\mathcal{V}\) is a system-level coordinate for the algorithm architecture proposed in [<span class="cite-ref"><a href="https://arxiv.org/abs/2403.09389" target="_blank" rel="noopener" aria-describedby="opt-cite-martin2024learning-1">Martin &amp; Furieri, 2024</a><span class="cite-card" id="opt-cite-martin2024learning-1" role="tooltip">Learning to optimize with convergence guarantees using nonlinear system theory.</span></span>].</p>
+
+<div aria-hidden="true"><span id="book-section-5"></span><span id="book-section-6"></span><span id="book-section-7"></span><span id="optimizerReplay"></span><span id="optimizerReplayPlay"></span><span id="optimizerReplayNumber"></span><span id="optimizerReplayStep"></span><span id="optimizerReplayChart"></span><span id="replayCl2o"></span><span id="replayLstm"></span><span id="optimizerReplayReading"></span><span id="optimizerReplayCaveat"></span><span id="optActivations"></span><span id="optSteps"></span><span id="optRanking"></span><span id="optReading"></span><span id="optLossFigure"></span><span id="optLossLink"></span></div>
+
+<h3 id="opt-mnist">MNIST</h3>
+
+<p>Figure <a class="equation-ref" href="#opt-results">11</a> reports the learning-to-optimize experiment from [<span class="cite-ref"><a href="https://arxiv.org/abs/2403.09389" target="_blank" rel="noopener" aria-describedby="opt-cite-martin2024learning-2">Martin &amp; Furieri, 2024</a><span class="cite-card" id="opt-cite-martin2024learning-2" role="tooltip">Learning to optimize with convergence guarantees using nonlinear system theory.</span></span>]. The learned optimizer is trained on MNIST to optimize the parameters of a shallow classifier unrolled for \(T=50\) iterations, using the meta-loss in <a class="equation-ref" href="#opt-l2o-metaloss">(58)</a> with \(\alpha_t=0\) and an exponentially weighted classification loss. The stable component is parametrized by a recurrent equilibrium network from [<span class="cite-ref"><a href="https://arxiv.org/abs/2104.05942" target="_blank" rel="noopener" aria-describedby="opt-cite-revay2023recurrent-1">Revay, Wang &amp; Manchester, 2023</a><span class="cite-card" id="opt-cite-revay2023recurrent-1" role="tooltip">Recurrent equilibrium networks: Flexible dynamic models with guaranteed stability and robustness.</span></span>], which enforces the system-level condition \(\mathcal{V}\in\mathcal{L}_2\) by construction.</p>
+
+<figure class="opt-paper-figure" id="opt-results"><div class="opt-paper-panels">
+
+<figure><img src="assets/l2o/tanh_normal_zoomed.png" alt="MNIST training curves, tanh activation" loading="lazy"><figcaption>(a) Activation function: \(\tanh\).</figcaption></figure>
+
+<figure><img src="assets/l2o/sigmoid_normal_zoomed.png" alt="MNIST training curves, sigmoid activation" loading="lazy"><figcaption>(b) Activation function: \(\operatorname{sigmoid}\).</figcaption></figure>
+
+<figure><img src="assets/l2o/relu_normal_zoomed.png" alt="MNIST training curves, relu activation" loading="lazy"><figcaption>(c) Activation function: \(\operatorname{ReLU}\).</figcaption></figure>
+
+</div><figcaption>Figure 11. Training curves for the learned convergent optimizer and hand-crafted optimizers on an image classification task using the MNIST dataset [<span class="cite-ref"><a href="https://arxiv.org/abs/2403.09389" target="_blank" rel="noopener" aria-describedby="opt-cite-martin2024learning-3">Martin &amp; Furieri, 2024</a><span class="cite-card" id="opt-cite-martin2024learning-3" role="tooltip">Learning to optimize with convergence guarantees using nonlinear system theory.</span></span>]. Shaded areas and solid lines denote standard deviations and mean values, respectively.</figcaption></figure>
+
+<p>After training, the optimizer is compared with Adam, SGD, Nesterov's accelerated gradient, and RMSprop. The three panels test classifiers with \(\tanh\), sigmoid, and ReLU activations, and highlight that learned optimizer reaches high classification performance in fewer iterations, while retaining the convergence guarantee imposed by the system-level parametrization.</p>
+
+</div></section>
+</main><aside class="continue-reading article" aria-label="Continue reading"><p class="chapter-number">Continue the paper</p><a class="next-chapter" data-next-topic="adapt" href="adapt.html"><span class="next-label">Adapt</span><strong>How can control adapt before the network is fully identified?</strong><span aria-hidden="true">→</span></a><div class="related-chapters"><a data-topic="adapt" href="adapt.html">Adapt <span aria-hidden="true">↗</span></a><a data-topic="predict" href="predict.html">Predict <span aria-hidden="true">↗</span></a><a data-topic="learn" href="learn.html">Learn <span aria-hidden="true">↗</span></a></div><a class="return-home" href="index.html">← Return to the introduction</a></aside><footer><div><strong>Learning, Adapting, and Certifying Control Policies in System-Level Coordinates</strong><br>CDC 2026 tutorial</div><a href="#">Back to top ↑</a></footer></div><script src="app.js?v=3812321c0248"></script>
+<script src="reading.js?v=69d16a38e18f"></script>
+<script src="textbook.js?v=179c9f31cd53"></script>
+</body></html>

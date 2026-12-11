@@ -1,0 +1,112 @@
+\begin{figure*}[t]
+\centering
+\begingroup
+\definecolor{ctrlblue}{RGB}{35,87,125}
+\definecolor{ctrlteal}{RGB}{18,112,105}
+% Both panels use the same signal paths. Select the time convention locally.
+\newcommand{\feedbackpanel}{%
+\begin{tikzpicture}[
+  x=1cm, y=1cm, font=\small,
+  line cap=round, line join=round,
+  wire/.style={draw=black!80,line width=.65pt,-{Stealth[length=1.9mm]}},
+  bus/.style={draw=black!80,line width=.65pt},
+  block/.style={draw=black!65,line width=.65pt,fill=white,
+    minimum width=3.7cm,inner xsep=6pt,inner ysep=5pt,align=center},
+  sum/.style={circle,draw=black!80,line width=.65pt,fill=white,
+    minimum size=5.9mm,inner sep=0pt},
+  dot/.style={circle,fill=black!80,inner sep=1.15pt},
+  label/.style={font=\small,inner sep=2pt},
+  title/.style={font=\small\sffamily}
+]
+
+% The controller contains the base policy, correction, and reconstruction.
+\draw[black!45,dashed,line width=.55pt,rounded corners=2pt]
+  (.42,3.15) rectangle (-9.90,-2.95);
+\node[title,anchor=east,fill=white,inner xsep=3pt,text=black!75]
+  at (-.58,3.15) {Controller};
+
+\node[block,minimum width=4.0cm,minimum height=1.5cm] (plant) at (-5.28,4.45)
+  {\textsf{Plant}\\[2pt]
+   $\timeform{x_{t+1}=f(x_t,u_t)+w_{t+1}}{\dot x=f(x,u)+w}$\\[-1pt]
+   $\timeform{x_0=w_0}{x(0)\in\mathbb R^n}$};
+
+\node[block,minimum height=1.65cm,draw=ctrlblue,fill=ctrlblue!4] (base) at (-5.28,2.03)
+  {\textcolor{ctrlblue}{\textsf{Base policy}}\\[2pt]
+   $\begin{aligned}
+     \timeform{\xi_{t+1}}{\dot\xi}&=\timeform{f_b(\xi_t,x_t)}{f_b(\xi,x)}\\
+     \timeform{u_t^b}{u^b}&=\timeform{h_b(\xi_t,x_t)}{h_b(\xi,x)}
+   \end{aligned}$};
+
+\node[sum] (error) at (-1.43,0) {};
+\node[font=\tiny] at ($(error.center)+(.095,.035)$) {$+$};
+\node[font=\tiny] at ($(error.center)+(-.040,-.135)$) {$-$};
+
+\node[block,minimum height=1.60cm,draw=ctrlteal,fill=ctrlteal!5] (learned) at (-5.28,0)
+  {\textcolor{ctrlteal}{\textsf{Learned correction}}\\[2pt]
+   $\begin{aligned}
+     \timeform{q_{t+1}}{\dot q}&=\timeform{f_q(q_t,e_t)}{f_q(q,e)}\\
+     \timeform{r_t}{r}&=\timeform{h_q(q_t,e_t)}{h_q(q,e)}
+   \end{aligned}$};
+
+\node[sum] (control) at (-7.95,0) {$+$};
+
+\node[block,minimum width=5.0cm] (recon) at (-4.95,-2.10)
+  {\textsf{State reconstruction}\\[2pt]
+   $\timeform{\widehat x_{t+1}=f(x_t,u_t)-\rho(e_t)}{\dot{\hat{x}}=f(x,u)-\rho(e)}$};
+
+% The measured plant state supplies the three x_t inputs.
+\coordinate (xbase) at (-.08,2.03);
+\coordinate (xerr) at (-.08,0);
+\coordinate (stateout) at (-1.80,4.45);
+\draw[wire] (plant.east) -- node[label,above] {$\timeform{x_t}{x}$} (stateout);
+\draw[bus] (stateout) --
+  (-.08,4.45) -- (xerr);
+\draw[wire] (xbase) -- (base.east);
+\draw[wire] (xerr) -- (error.east);
+\draw[wire] (xerr) |- (recon.east);
+\node[dot] at (xbase) {};
+\node[dot] at (xerr) {};
+
+% Reconstructed state enters the negative port of the error junction.
+\coordinate (xhatport) at ($(recon.north east)+(-.26,0)$);
+\draw[wire] (xhatport) -- (xhatport |- 0,-1.15)
+  -- node[label,above] {$\timeform{\widehat x_t}{\widehat x}$} (-1.43,-1.15) -- (error.south);
+
+% The same error goes to the learned subsystem and the reconstruction.
+\coordinate (etap) at (-2.93,0);
+\draw[wire] (error.west) -- node[label,above,pos=.46] {$\timeform{e_t}{e}$} (learned.east);
+\draw[wire] (etap) -- (etap |- recon.north);
+\node[dot] at (etap) {};
+
+% Both summands have positive sign. The applied input also drives reconstruction.
+\draw[wire] (base.west) -- node[label,above] {$\timeform{u_t^b}{u^b}$}
+  (-7.95,2.03) -- (control.north);
+\draw[wire] (learned.west) -- node[label,above] {$\timeform{r_t}{r}$} (control.east);
+\coordinate (utap) at (-8.91,0);
+\draw[wire] (control.west) -- (-10.37,0) |- node[label,above,pos=.75] {$\timeform{u_t}{u}$} (plant.west);
+\draw[wire] (utap) |- node[label,above,pos=.77] {$\timeform{u_t}{u}$} (recon.west);
+\node[dot] at (utap) {};
+
+% Process disturbance at the plant update.
+\draw[wire] ($(plant.north)+(0,.60)$) -- node[label,right] {$\timeform{w_{t+1}}{w}$} (plant.north);
+\end{tikzpicture}%
+}
+\begin{minipage}[t]{.49\textwidth}
+  \centering
+  \newcommand{\timeform}[2]{#1}
+  \resizebox{\linewidth}{!}{\feedbackpanel}\par\smallskip
+  {\small (a) Discrete time}
+\end{minipage}\hfill
+\begin{minipage}[t]{.49\textwidth}
+  \centering
+  \newcommand{\timeform}[2]{#2}
+  \resizebox{\linewidth}{!}{\feedbackpanel}\par\smallskip
+  {\small (b) Continuous time}
+\end{minipage}
+\endgroup
+\caption{State-feedback architectures in discrete and continuous time.
+The reconstruction error drives the learned correction, which is added to the
+base control input. Both the plant and the state reconstruction receive the
+resulting input.}
+\label{fig:nonlinear-feedback-architectures}
+\end{figure*}

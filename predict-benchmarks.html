@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="System-level coordinates for control: the CDC 2026 tutorial, with derivations, figures, and working examples." />
+  <title>Benchmark controllers — System-Level Coordinates</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+  <script>
+    window.MathJax = { tex: { inlineMath: [['\\(','\\)']], displayMath: [['\\[','\\]']] }, svg: { fontCache: 'global' } };
+  </script>
+  <script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="style.css?v=5c8fab47ed87" />
+<link rel="stylesheet" href="navigation.css?v=6d038d267beb" />
+<link rel="stylesheet" href="editorial.css?v=af5e46ab794f" />
+<link rel="stylesheet" href="predict-evidence.css?v=7de4d1683044" /><link rel="stylesheet" href="textbook.css?v=b952c3a7f6aa" /><link rel="stylesheet" href="example-setups.css?v=1e1d01dcc4cd" /></head>
+<body class="chapter-page"><div class="progress"><span id="progressBar"></span></div><a class="book-skip" href="#book-content">Skip to content</a>
+<header class="book-topbar"><a class="book-brand" href="index.html"><span class="book-brand-kicker">CDC 2026 tutorial</span><span class="book-brand-title">System-level coordinates</span></a><nav class="book-parts" aria-label="Tutorial parts"><a class="book-part-tab" href="index.html"><span class="book-part-tab-num">Part I</span><span class="book-part-tab-name">Foundations</span></a><a class="book-part-tab is-current" aria-current="true" href="adapt.html"><span class="book-part-tab-num">Part II</span><span class="book-part-tab-name">Applications</span></a></nav><nav class="book-crumbs" aria-label="You are here"><ol><li><a href="predict.html">Predict</a></li><li><a href="predict-benchmarks.html" aria-current="page">Benchmark controllers</a></li><li class="book-crumb-section" hidden><span data-book-section></span></li></ol></nav><button class="book-menu-toggle" type="button" aria-controls="book-sidebar" aria-expanded="false">Contents <span aria-hidden="true">☰</span></button></header>
+<div class="book-menu-shade" hidden></div>
+<aside class="book-sidebar" id="book-sidebar" aria-label="Tutorial navigation"><div class="book-contents"><div class="book-part" data-part="I"><a class="book-part-label" id="book-foundations-label" href="index.html"><span class="book-part-kicker">Part I</span><span class="book-part-name">Foundations</span></a><nav class="book-part-list" aria-labelledby="book-foundations-label"><ol class="book-chapters"><li class="book-chapter"><a href="index.html"><span>Introduction</span></a></li></ol></nav></div><div class="book-part is-current-part" data-part="II"><a class="book-part-label" id="book-applications-label" href="adapt.html"><span class="book-part-kicker">Part II</span><span class="book-part-name">Applications</span></a><nav class="book-paths" aria-labelledby="book-applications-label"><a class="book-path gateway-adapt" href="adapt.html"><svg class="gateway-icon" viewBox="0 0 60 44" aria-hidden="true"><path d="M8 22H28L49 7M28 22L49 37"/><path class="icon-secondary" d="M8 22L49 7"/><circle cx="8" cy="22" r="4"/><circle cx="28" cy="22" r="4"/><circle cx="49" cy="7" r="4"/><circle cx="49" cy="37" r="4"/></svg><span>Adapt</span></a><a class="book-path gateway-predict is-ancestor" href="predict.html"><svg class="gateway-icon" viewBox="0 0 60 44" aria-hidden="true"><path class="icon-secondary" d="M6 37H55M30 5V37"/><path d="M6 30C15 30 16 12 30 21"/><path class="icon-forecast" d="M30 21C40 30 40 6 55 10"/></svg><span>Predict</span></a><a class="book-path gateway-learn" href="learn.html"><svg class="gateway-icon" viewBox="0 0 60 44" aria-hidden="true"><path class="icon-secondary" d="M8 22L30 7L52 22L30 37ZM8 22H52M30 7V37"/><circle cx="8" cy="22" r="4"/><circle cx="30" cy="7" r="4"/><circle cx="30" cy="37" r="4"/><circle cx="52" cy="22" r="4"/></svg><span>Learn</span></a><a class="book-path gateway-optimize" href="optimize.html"><svg class="gateway-icon" viewBox="0 0 60 44" aria-hidden="true"><path class="icon-secondary" d="M5 5C10 44 50 44 55 5"/><path d="M10 13L20 25L32 31L37 30"/><circle cx="10" cy="13" r="2.5"/><circle cx="20" cy="25" r="2.5"/><circle cx="32" cy="31" r="2.5"/></svg><span>Optimize</span></a></nav><ol class="book-subpages book-path-subpages" aria-label="Predict sub-pages"><li class="book-chapter is-current"><a href="predict-benchmarks.html" aria-current="page"><span>Benchmark controllers</span></a></li></ol></div></div><section class="book-onpage" aria-labelledby="book-onpage-label"><div class="book-onpage-head" id="book-onpage-label">On this page</div><nav class="book-toc" aria-labelledby="book-onpage-label"><ol><li><a class="book-toc-l1" href="#benchmarkSetup">Problem setup</a></li><li><a class="book-toc-l1" href="#benchmarkCC">Clairvoyant controller (CC)</a></li><li><a class="book-toc-l1" href="#benchmarkTC">Truncated LQR (TC)</a></li><li><a class="book-toc-l1" href="#benchmarkCompare">Information and locality of each controller</a></li><li><a class="book-toc-l1" href="#benchmarkRelated">Related distributed controllers</a></li></ol></nav></section></aside><div class="book-content" id="book-content" tabindex="-1"><nav class="chapter-nav" aria-label="Chapters"><div class="chapter-nav-inner"><a class="home-link" href="index.html">← Home</a><div class="chapter-nav-links"><a href="adapt.html">ADAPT</a><a href="predict.html">PREDICT</a><a href="learn.html">LEARN</a><a href="optimize.html">OPTIMIZE</a></div></div></nav><main><section id="predictBenchmarks" class="chapter">
+      <div class="article">
+        <p class="chapter-number">Part II · Predict</p>
+        <h2 id="book-section-1">Benchmark controllers</h2>
+        <p class="chapter-lead">The Predict lab scores PredSLS against two standard controllers built from the same Riccati solution. They differ in what each input is allowed to know.</p>
+
+        <h3 id="benchmarkSetup">Problem setup</h3>
+        <p>As in the <a href="predict.html">Predict chapter</a>, \(N\) subsystems on a graph \(G\) obey \(x_{t+1}=Ax_t+Bu_t+w_t\) with \(x_0=0\). Subsystem \(i\) may receive forecasts \(\widehat w^j\) from subsystems \(j\in N^\kappa_G(i)\), the subsystems within κ hops. The cost over a horizon \(T\) is</p>
+        <div class="display-equation">\[\begin{aligned}J_T&=\sum_{t=0}^{T-1}\bigl(x_t^\top Qx_t+u_t^\top Ru_t\bigr)+x_T^\top Px_T,\\ P&=A^\top PA-A^\top PB(R+B^\top PB)^{-1}B^\top PA+Q.\end{aligned}\]</div>
+        <p>The lab uses \(Q=R=I\).</p>
+
+        <h3 id="benchmarkCC">Clairvoyant controller (CC)</h3>
+        <p>If every future disturbance were known, the optimal input would be linear in the state and in the disturbances still to come:</p>
+        <div class="display-equation">\[\begin{aligned}u_t&=K^\star x_t+\sum_{\tau=0}^{T-t-1}L^\star_\tau w_{t+\tau},\\
+          K^\star&=-(R+B^\top PB)^{-1}B^\top PA,\\
+          L^\star_\tau&=-(R+B^\top PB)^{-1}B^\top\bigl[(A+BK^\star)^\top\bigr]^{\tau}P.\end{aligned}\]</div>
+        <p>A disturbance τ steps ahead is weighted by how much of it the closed loop \(A+BK^\star\) will still carry. With exact forecasts this controller attains the smallest possible cost \(J^\star\), which defines regret. In the lab, CC is the same centralized controller fed the imperfect forecasts \(\widehat w\).</p>
+        <p class="source-note">Goel &amp; Hassibi, <em>The power of linear controllers in LQR control</em> (CDC 2022); Yu et al., <em>The power of predictions in online control</em> (NeurIPS 2020).</p>
+
+        <h3 id="benchmarkTC">Truncated LQR (TC)</h3>
+        <p>Keep the entries of \(K^\star\) between subsystems at most κ hops apart, and ignore forecasts:</p>
+        <div class="display-equation">\[u^i_t=\sum_{j\in N^\kappa_G(i)}K^\star_{ij}\,x^j_t .\]</div>
+        <p>Each subsystem uses only κ-hop measurements, but the closed loop \(A+BK^\star_\kappa\) still carries every disturbance across the network, as the <a href="predict.html#predictLocality">locality animation</a> shows.</p>
+        <p class="source-note">Shin, Lin, Qu, Wierman &amp; Anitescu, <em>Near-optimal distributed linear-quadratic regulator for networked systems</em> (SIAM J. Control Optim. 2023).</p>
+
+        <h3 id="benchmarkCompare">Information and locality of each controller</h3>
+        <div class="predict-table-scroll" tabindex="0" role="region" aria-label="Benchmark controllers compared"><table class="predict-compare-table">
+          <thead><tr><th scope="col">Controller</th><th scope="col">Input at subsystem i uses</th><th scope="col">Forecasts</th><th scope="col">Disturbance stays within κ hops</th><th scope="col">Design</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">CC</th><td>All states and forecasts</td><td>Yes</td><td>No</td><td>Riccati equation</td></tr>
+            <tr><th scope="row">TC</th><td>States within κ hops</td><td>No</td><td>No</td><td>Riccati equation, then truncation</td></tr>
+            <tr class="predict-compare-ours"><th scope="row">PredSLS</th><td>States and forecasts nearby</td><td>Yes</td><td>Yes</td><td>Small convex problem per subsystem</td></tr>
+          </tbody>
+        </table></div>
+
+        <h3 id="benchmarkRelated">Related distributed controllers</h3>
+        <p>Earlier analyses of distributed control either ignore forecasts or assume extra structure, and their performance bounds improve monotonically with κ.</p>
+        <ul class="predict-contributions">
+          <li>Zhang, Li &amp; Li (ACC 2023): no forecasts; open-loop stable plants with spatially decaying matrices.</li>
+          <li>Shin et al. (SICON 2023): truncated LQR without disturbances; undirected graphs.</li>
+          <li>Xu &amp; Qu (ACC 2024): truncated predictive control; undirected graphs.</li>
+        </ul>
+        <p class="source-note">Comparison summarized from <a href="https://arxiv.org/html/2508.13475v1#S1" target="_blank" rel="noopener">Table 1 of Wu, Yu &amp; Li</a>.</p>
+      </div>
+    </section>
+</main><aside class="continue-reading article" aria-label="Continue reading"><p class="chapter-number">Continue the paper</p><a class="next-chapter" data-next-topic="learn" href="learn.html"><span class="next-label">Learn</span><strong>Can a learned policy preserve stability?</strong><span aria-hidden="true">→</span></a><div class="related-chapters"><a data-topic="adapt" href="adapt.html">Adapt <span aria-hidden="true">↗</span></a><a data-topic="predict" href="predict.html">Predict <span aria-hidden="true">↗</span></a><a data-topic="learn" href="learn.html">Learn <span aria-hidden="true">↗</span></a><a data-topic="optimize" href="optimize.html">Optimize <span aria-hidden="true">↗</span></a></div><a class="return-home" href="index.html">← Return to the introduction</a></aside><footer><div><strong>Learning, Adapting, and Certifying Control Policies in System-Level Coordinates</strong><br>CDC 2026 tutorial</div><a href="#">Back to top ↑</a></footer></div><script src="app.js?v=3812321c0248"></script>
+<script src="reading.js?v=69d16a38e18f"></script>
+<script src="textbook.js?v=179c9f31cd53"></script>
+</body></html>
